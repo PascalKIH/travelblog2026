@@ -1,30 +1,57 @@
+
 html,
 body {
     margin: 0;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
 }
 
 body {
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
 }
 
-.content {
-    flex: 1;
+/* Gesamter Bereich zwischen Navbar und Footer */
+.map-content {
+    flex: 1 1 auto;
+    display: flex;
     width: 100%;
     min-height: 0;
     position: relative;
 }
 
+/* Kartencontainer */
+#map-canvas {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+}
+
+/* Mapbox füllt den gesamten Kartencontainer */
 #map {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 500px;
 }
-/* Rahmen nur aktivieren, wenn body die Klasse .debug-grid hat */
 
+/* Mindesthöhe auf Smartphones */
+@media (max-width: 767.98px) {
+    .map-content {
+        min-height: 320px;
+    }
+}
+
+/* Rahmen nur aktivieren, wenn body die Klasse .debug-grid hat */
+.navbar-background {
+    background-color: #d9c8b3;
+}
+.text-color {
+    color: #8b7355;
+}
 body.debug-grid .container,
 body.debug-grid .container-fluid {
   outline: 2px solid red;
@@ -103,4 +130,55 @@ body.debug-grid [class*="col"] {
 
 .city-badge.is-revealed:hover::before {
     background-color: #f5ebd6;
+}
+
+/* Postkarte auf der Weltkarte */
+
+.map-postcard {
+    width: 140px;
+    padding: 7px 7px 12px;
+
+    background: #fffaf1;
+    border: 1px solid #c7ae91;
+
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+
+    transform: rotate(-4deg);
+    cursor: pointer;
+}
+
+.map-postcard img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.map-postcard h3 {
+    margin: 8px 0 0;
+    text-align: center;
+
+    font-family: Georgia, serif;
+    font-size: 17px;
+    color: #5c4033;
+}
+
+.chapter-cover {
+    width: 100%;
+    min-height: 100svh;
+    position: relative;
+    overflow: hidden;
+}
+
+
+.chapter-cover {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+}
+
+
+.chapter-cover > .container > .row {
+    width: 100%;
 }

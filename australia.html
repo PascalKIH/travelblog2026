@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#292723">
+  <title>Australien | Fernweh-Logbuch</title>
+  <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/australia.css">
+  <script type="module" src="js/australia.js"></script>
+</head>
+<body class="reise-page">
+  <header class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container-fluid px-3 px-lg-5">
+      <a class="navbar-brand fw-bold" href="index.html">Fernweh-Logbuch</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Navigation öffnen"><span class="navbar-toggler-icon"></span></button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <nav class="navbar-nav ms-auto" aria-label="Hauptnavigation">
+          <a class="nav-link" href="index.html">Weltkarte</a>
+          <a class="nav-link active" aria-current="page" href="australia.html">Reisetagebuch</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="reading-progress" aria-hidden="true"><div id="readingProgress"></div></div>
+
+  <main>
+    <section class="journey-intro" aria-labelledby="journey-title">
+      <div class="journey-intro__inner">
+        <p class="eyebrow">Fernweh-Logbuch · Unsere Route</p>
+        <h1 id="journey-title">Australien, <em>Ort für Ort.</em></h1>
+        <p>Von Sydney bis Cairns: acht Stopps, unzählige Geschichten. Scrolle durch unsere Reise oder wähle direkt einen Ort aus.</p>
+        <a class="journey-cta" href="#sydney">Reise entdecken <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <nav class="stops-nav" aria-label="Zu einem Reiseziel springen">
+      <div class="stops-nav__inner">
+        <a href="#sydney">Sydney</a>
+        <a href="#port-macquarie">Port Macquarie</a>
+        <a href="#noosa">Noosa</a>
+        <a href="#rainbow-beach">Rainbow Beach</a>
+        <a href="#hervey-bay">Hervey Bay</a>
+        <a href="#airlie-beach">Airlie Beach</a>
+        <a href="#townsville">Townsville</a>
+        <a href="#cairns">Cairns</a>
+      </div>
+    </nav>
+
+    <!-- Jeder Ort hat eine feste ID für direkte Links von der Weltkarte. -->
+
+    <section class="destination" id="sydney"
+            aria-labelledby="title-sydney">
+
+        <!-- COVER: Erster sichtbarer Bereich -->
+        <div class="chapter-cover" id="sydney-cover">
+
+            <div class="container">
+                <div class="row">
+
+                    <!-- Bildbereich -->
+                    <div class="col-12 col-lg-7">
+                        <div class="destination__visual story-reveal">
+                            <div class="destination__image-placeholder">
+                                <span>01</span>
+                                <p>Platz für dein Foto aus Sydney</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Textbereich -->
+                    <div class="col-12 col-lg-5">
+                        <div class="destination__content story-reveal">
+                            <p class="eyebrow">
+                                Stopp 01 / 08 · New South Wales
+                            </p>
+
+                            <h2 id="title-sydney">Sydney</h2>
+
+                            <p class="destination__lead">
+                                Hier kommt deine Kapitel-Einleitung hin.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CONTENT: Restlicher Reisebericht -->
+        <div class="chapter-content">
+
+            <div class="container">
+                <div class="row">
+                    <div class="col-12">
+
+                        <p>
+                            Platz für deinen Reisebericht,
+                            Erlebnisse und persönliche Tipps.
+                        </p>
+
+                        <!-- Hier folgen später weitere
+                            Texte, Bilder und Galerien -->
+
+                        <a class="next-stop" href="#port-macquarie">
+                            Weiter nach Port Macquarie
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+    <section class="destination destination--reverse" id="port-macquarie" aria-labelledby="title-port-macquarie">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>02</span>
+          <p>Platz für dein Foto aus Port Macquarie</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 02 / 08 · New South Wales</p>
+        <h2 id="title-port-macquarie">Port Macquarie</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#noosa">Weiter nach Noosa <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination" id="noosa" aria-labelledby="title-noosa">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>03</span>
+          <p>Platz für dein Foto aus Noosa</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 03 / 08 · Queensland</p>
+        <h2 id="title-noosa">Noosa</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#rainbow-beach">Weiter nach Rainbow Beach <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination destination--reverse" id="rainbow-beach" aria-labelledby="title-rainbow-beach">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>04</span>
+          <p>Platz für dein Foto aus Rainbow Beach</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 04 / 08 · Queensland</p>
+        <h2 id="title-rainbow-beach">Rainbow Beach</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#hervey-bay">Weiter nach Hervey Bay <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination" id="hervey-bay" aria-labelledby="title-hervey-bay">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>05</span>
+          <p>Platz für dein Foto aus Hervey Bay</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 05 / 08 · Queensland</p>
+        <h2 id="title-hervey-bay">Hervey Bay</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#airlie-beach">Weiter nach Airlie Beach <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination destination--reverse" id="airlie-beach" aria-labelledby="title-airlie-beach">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>06</span>
+          <p>Platz für dein Foto aus Airlie Beach</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 06 / 08 · Queensland</p>
+        <h2 id="title-airlie-beach">Airlie Beach</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#townsville">Weiter nach Townsville <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination" id="townsville" aria-labelledby="title-townsville">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>07</span>
+          <p>Platz für dein Foto aus Townsville</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 07 / 08 · Queensland</p>
+        <h2 id="title-townsville">Townsville</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="#cairns">Weiter nach Cairns <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="destination destination--reverse" id="cairns" aria-labelledby="title-cairns">
+      <div class="destination__visual story-reveal">
+        <div class="destination__image-placeholder">
+          <span>08</span>
+          <p>Platz für dein Foto aus Cairns</p>
+        </div>
+      </div>
+      <div class="destination__content story-reveal">
+        <p class="eyebrow">Stopp 08 / 08 · Queensland</p>
+        <h2 id="title-cairns">Cairns</h2>
+        <p class="destination__lead">Hier kommt deine Kapitel-Einleitung hin.</p>
+        <p>Platz für deinen Reisebericht, Erlebnisse und persönliche Tipps.</p>
+        <a class="next-stop" href="index.html">Zurück zur Weltkarte <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="bg-dark text-white py-4"><div class="container text-center"><p class="mb-0">&copy; 2026 Fernweh &amp; Routen. Alle Rechte vorbehalten.</p></div></footer>
+  <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

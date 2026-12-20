@@ -239,52 +239,50 @@ export function initMap(containerId) {
     pitch: 0,
     bearing: 0
   });
-  console.log("Map initialized with vintage style.");
   return map;
 }
 export async function createRoadAnimation(map) {
-
-    const bereisteStaedte = [
-        {
-            name: "Sydney",
-            coords: [151.2093, -33.8688],
-            link: "bericht-sydney.html"
-        },
-       {
-        name: "Port Macquarie",
-        coords: [152.9000, -31.4333],
-            link: "bericht-portmacquarie.html"
-        },
-        {
-            name: "Noosa",
-            coords: [153.0900, -26.3944],
-            link: "bericht-noosa.html"
-        },
-        {
-            name: "Rainbow Beach",
-            coords: [153.0910, -25.9040],
-            link: "bericht-rainbowbeach.html"
-        },
-        {
-            name: "Hervey Bay",
-            coords: [152.8728, -25.2853],
-            link: "bericht-herveybay.html"
-        },
-        {
-            name: "Airlie Beach",
-            coords: [148.7147, -20.2675],
-            link: "bericht-airliebeach.html"
-        },
-        {
-            name: "Townsville",
-            coords: [146.8183, -19.2564],
-            link: "bericht-townsville.html"
-        },
-        {
-            name: "Cairns",
-            coords: [145.7781, -16.9186],
-            link: "bericht-cairns.html"
-        }
+  const bereisteStaedte = [
+      {
+          name: "Sydney",
+          coords: [151.2093, -33.8688],
+          link: "australia.html#sydney"
+      },
+      {
+          name: "Port Macquarie",
+          coords: [152.9000, -31.4333],
+          link: "australia.html#port-macquarie"
+      },
+      {
+          name: "Noosa",
+          coords: [153.0900, -26.3944],
+          link: "australia.html#noosa"
+      },
+      {
+          name: "Rainbow Beach",
+          coords: [153.0910, -25.9040],
+          link: "australia.html#rainbow-beach"
+      },
+      {
+          name: "Hervey Bay",
+          coords: [152.8728, -25.2853],
+          link: "australia.html#hervey-bay"
+      },
+      {
+          name: "Airlie Beach",
+          coords: [148.7147, -20.2675],
+          link: "australia.html#airlie-beach"
+      },
+      {
+          name: "Townsville",
+          coords: [146.8183, -19.2564],
+          link: "australia.html#townsville"
+      },
+      {
+          name: "Cairns",
+          coords: [145.7781, -16.9186],
+          link: "australia.html#cairns"
+      }
     ];
       const stadtMarkerListe = bereisteStaedte.map(stadt => {
         const wrapperE1 = document.createElement('div');
@@ -348,8 +346,14 @@ export async function createRoadAnimation(map) {
       const carEl = document.createElement('div');
       carEl.className = 'car-marker';
       carEl.innerHTML = `
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="#8b261d" stroke="#f5ebd6" stroke-width="1.5">
-              <path d="M12 2C9 2 7 4 7 7v10c0 3 2 5 5 5s5-2 5-5V7c0-3-2-5-5-5zm-3 5h6v3H9V7zm0 8v-3h6v3H9z"/>
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="#8b261d" stroke="#f5ebd6" stroke-width="1.5" stroke-linejoin="round">
+              <!-- Karosserie -->
+              <path d="M2 15v-2.5c0-.8.6-1.5 1.4-1.6l2.6-.4 2.5-3.8c.5-.7 1.3-1.2 2.2-1.2h4.6c.9 0 1.7.5 2.2 1.2l2 3.3 1.5.5c.6.2 1 .8 1 1.4V15c0 .6-.4 1-1 1h-1.5a2.5 2.5 0 0 1-5 0h-5a2.5 2.5 0 0 1-5 0H3c-.6 0-1-.4-1-1z"/>
+              <!-- Seitenfenster -->
+              <path d="M8.5 10.5l1.8-2.8h4.4l1.5 2.8z" fill="#f5ebd6" stroke="none"/>
+              <!-- Räder -->
+              <circle cx="7" cy="16" r="2.2" fill="#8b261d"/>
+              <circle cx="17" cy="16" r="2.2" fill="#8b261d"/>
           </svg>
       `;
 
