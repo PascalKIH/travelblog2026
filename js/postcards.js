@@ -1,11 +1,23 @@
 
-export function addSydneyPostcard(map) {
+export function addSydneyPostcard(map, imageUrl) {
     const center = [151.2093, -33.8688];
 
-    // Breite und Höhe in geografischen Grad.
-    // Nur für unseren ersten Test.
+    // Fenstergröße beim Erstellen der Postkarte erfassen
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+
+    // Geografische Breite zunächst beibehalten
     const width = 0.08;
-    const height = 0.045;
+
+    // Gewünschtes Bildseitenverhältnis
+    const aspectRatio = viewportWidth / viewportHeight;
+
+    // Mercator-Korrektur für den Breitengrad von Sydney
+    const latitudeRadians = center[1] * Math.PI / 180;
+    const latitudeCorrection = Math.cos(latitudeRadians);
+
+    // Höhe passend zum Seitenverhältnis berechnen
+    const height = (width / aspectRatio) * latitudeCorrection;
 
     const west = center[0] - width / 2;
     const east = center[0] + width / 2;
@@ -14,12 +26,12 @@ export function addSydneyPostcard(map) {
 
     map.addSource('sydney-postcard', {
         type: 'image',
-        url: 'images/australia/sydney/cover.jpg',
+        url: imageUrl,
         coordinates: [
-            [west, north],  // oben links
-            [east, north],  // oben rechts
-            [east, south],  // unten rechts
-            [west, south]   // unten links
+            [west, north],
+            [east, north],
+            [east, south],
+            [west, south]
         ]
     });
 
@@ -31,5 +43,13 @@ export function addSydneyPostcard(map) {
             'raster-opacity': 1,
             'raster-fade-duration': 0
         }
+    });
+
+    console.log('Sydney-Postkarte erstellt:', {
+        viewportWidth,
+        viewportHeight,
+        aspectRatio,
+        geographicWidth: width,
+        geographicHeight: height
     });
 }

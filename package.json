@@ -21,6 +21,7 @@
   "dependencies": {
     "@turf/turf": "^7.4.0",
     "bootstrap": "^5.3.9",
+    "html-to-image": "^1.11.13",
     "mapbox-gl": "^3.35.0"
   },
   "devDependencies": {

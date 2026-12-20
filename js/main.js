@@ -1,8 +1,35 @@
 import{ initMap,createRoadAnimation,createFlightAnimation } from './map.js';
 import { addSydneyPostcard } from './postcards.js';
+import { captureSydneyCover, releaseSydneyCover } from './coverCapture.js';
+import { initSydneyScrollAnimation } from './scrollAnimation.js';
 document.addEventListener('DOMContentLoaded', () => {
+captureSydneyCover()
+    .then((url) => {
+        console.log('Temporärer Sydney-Screenshot bereit.');
+
+        // Nur zum Testen:
+        const preview = document.createElement('img');
+
+        preview.src = url;
+        preview.alt = 'Automatisch erzeugtes Sydney-Cover';
+        preview.style.width = '100%';
+        preview.style.display = 'block';
+
+        document.body.appendChild(preview);
+    })
+    .catch((error) => {
+        console.error('Fehler beim Erstellen des Covers:', error);
+    });
+
     const map = initMap('map');
-        map.addControl(new mapboxgl.NavigationControl());
+    // Manuelle Kartensteuerung deaktivieren
+    map.scrollZoom.disable();       // Mausrad und Trackpad
+    map.boxZoom.disable();          // Zoom durch Auswahlrahmen
+    map.doubleClickZoom.disable();  // Doppelklick
+    map.dragPan.disable();          // Karte verschieben
+    map.dragRotate.disable();       // Karte drehen
+    map.keyboard.disable();         // Tastatursteuerung
+    map.touchZoomRotate.disable();  // Touch-Zoom und Rotation
         window.addEventListener('resize', () => {
             map.resize();
         });
@@ -21,8 +48,58 @@ document.addEventListener('DOMContentLoaded', () => {
         map.on('style.load', () => {
             map.setFog({}); // Set the default atmosphere style
         });
+
+
+        // Screenshot und Karte können unabhängig voneinander laden.
+        // Erst wenn beide bereit sind, wird die Postkarte eingefügt.
+        const mapReady = new Promise((resolve, reject) => {
+            if (map.loaded()) {
+                resolve();
+            } else {
+                map.once('load', resolve);
+                map.once('error', reject);
+            }
+        });
+
+
+        Promise.all([
+            mapReady,
+            captureSydneyCover()
+        ])
+            .then(([, imageUrl]) => {
+
+                // 1. Screenshot als Mapbox-Postkarte verwenden
+                addSydneyPostcard(map, imageUrl);
+
+                // 2. Echtes HTML-Cover über die Karte verschieben
+                const cover = document.getElementById('sydney-cover');
+                const mapContent = document.querySelector(
+                    '#sydney-scroll-track .map-content'
+                );
+
+                if (!cover || !mapContent) {
+                    throw new Error(
+                        'Sydney-Cover oder Kartenbereich nicht gefunden.'
+                    );
+                }
+
+                mapContent.appendChild(cover);
+
+                // 3. Scrollanimation aktivieren
+                initSydneyScrollAnimation(map);
+
+                console.log('Sydney-Übergang vorbereitet.');
+            })
+            .catch((error) => {
+                console.error(
+                    'Sydney-Übergang konnte nicht initialisiert werden:',
+                    error
+                );
+            });
+
+
+
     map.on('load',async () => {
-        addSydneyPostcard(map);
         //Drei sekunden warten, bevor die Animationen starten
         //await createFlightAnimation(map, [8.6821, 50.1109], [151.2093, -33.8688]);
         //await createRoadAnimation(map);
@@ -53,3 +130,4 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+window.addEventListener('pagehide', releaseSydneyCover);
