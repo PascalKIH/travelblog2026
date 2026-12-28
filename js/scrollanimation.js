@@ -40,7 +40,44 @@ function interpolateCenter(from, to, t) {
 // Originale Kamerabewegung
 // ==========================================
 
-function initialCamera(progress) {
+function calculatePostcardZoom(map, destination) {
+    const [lng, lat] = destination.coords;
+
+    // Dieselbe geografische Breite wie in postcards.js
+    const width = CONFIG.postcardWidth;
+
+    // Aktuelles Seitenverhältnis der Postkarte
+    const aspectRatio =
+        window.innerWidth / window.innerHeight;
+
+    const latitudeCorrection =
+        Math.cos(lat * Math.PI / 180);
+
+    const height =
+        (width / aspectRatio) * latitudeCorrection;
+
+    const bounds = [
+        [lng - width / 2, lat - height / 2],
+        [lng + width / 2, lat + height / 2]
+    ];
+
+    // Mapbox berechnet selbst den Zoom, bei dem
+    // die gesamte Postkarte in den Kartenbereich passt.
+    const camera = map.cameraForBounds(bounds, {
+        padding: 0,
+        bearing: 0,
+        pitch: 0
+    });
+
+    if (!camera || !Number.isFinite(camera.zoom)) {
+        return CONFIG.finalZoom;
+    }
+
+    // Kleine Sicherheitsreserve gegen Rundungsfehler
+    return camera.zoom - 0.02;
+}
+
+function initialCamera(progress,finalZoom) {
     const destination = DESTINATIONS[0];
 
     if (progress <= CONFIG.initialArrivalProgress) {
@@ -86,7 +123,7 @@ function initialCamera(progress) {
         center: destination.coords,
         zoom: lerp(
             CONFIG.initialArrivalZoom,
-            CONFIG.finalZoom,
+            finalZoom,
             phase(progress, CONFIG.initialZoomStart, 1)
         )
     };
@@ -96,7 +133,7 @@ function initialCamera(progress) {
 // FAHRT ZWISCHEN ZWEI REISEZIELEN
 // ==========================================
 
-function travelCamera(index, progress) {
+function travelCamera(index, progress,finalZoom) {
     const from = DESTINATIONS[index - 1];
     const to = DESTINATIONS[index];
 
@@ -105,7 +142,7 @@ function travelCamera(index, progress) {
         return {
             center: from.coords,
             zoom: lerp(
-                CONFIG.finalZoom,
+                finalZoom,
                 CONFIG.travelZoom,
                 phase(progress, 0, 0.20)
             )
@@ -139,7 +176,7 @@ function travelCamera(index, progress) {
         center: to.coords,
         zoom: lerp(
             CONFIG.travelZoom,
-            CONFIG.finalZoom,
+            finalZoom,
             phase(progress, 0.65, 1)
         )
     };
@@ -188,7 +225,9 @@ export function initJourneyScrollAnimation(map, vehicles) {
             );
 
             cover.style.opacity = String(opacity);
-            cover.style.pointerEvents = 'none';
+            cover.style.pointerEvents = opacity > 0.99
+                ? 'auto'
+                : 'none';
         });
     }
 
@@ -252,9 +291,21 @@ export function initJourneyScrollAnimation(map, vehicles) {
             return;
         }
 
+
+        const destination = DESTINATIONS[activeIndex];
+
+        const finalZoom = calculatePostcardZoom(
+            map,
+            destination
+        );
+
         const camera = activeIndex === 0
-            ? initialCamera(activeProgress)
-            : travelCamera(activeIndex, activeProgress);
+            ? initialCamera(activeProgress, finalZoom)
+            : travelCamera(
+                activeIndex,
+                activeProgress,
+                finalZoom
+            );
 
         const vehiclePosition =vehicles.update(activeIndex, activeProgress);
         // Kamera folgt während der eigentlichen Fahrt

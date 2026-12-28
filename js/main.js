@@ -20,7 +20,7 @@ import {
 import {
     initJourneyScrollAnimation
 } from './scrollanimation.js';
-
+import {initScrollGuard} from './scrollGuard.js';
 
 // ==========================================
 // 1. ALLE KAPITEL LADEN
@@ -29,6 +29,11 @@ import {
 async function loadChapters() {
     const response = await fetch('australia.html');
 
+    const gridToggle = document.getElementById('gridToggle');
+    gridToggle.addEventListener('change', () => {
+    document.body.classList.toggle('debug-grid', gridToggle.checked);
+    localStorage.setItem('showGrid', gridToggle.checked);
+    });
     if (!response.ok) {
         throw new Error(
             `australia.html konnte nicht geladen werden: ${response.status}`
@@ -198,7 +203,7 @@ async function initialize() {
 
         // Gemeinsame Scrollsteuerung starten
         initJourneyScrollAnimation(map, vehicles);
-
+        //initScrollGuard();
     // Kartenhöhe bei Fensteränderungen aktualisieren
     window.addEventListener('resize', () => {
         map.resize();

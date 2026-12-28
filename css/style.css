@@ -583,3 +583,64 @@ body > .navbar {
 .journey-vehicle svg {
     display: block;
 }
+
+/* ScrollGuard – Hinweis beim Abschnittswechsel */
+
+.scroll-guard-hint {
+    position: fixed;
+    left: 50%;
+    z-index: 9999;
+
+    max-width: calc(100vw - 32px);
+    padding: 13px 24px;
+
+    background: rgba(48, 41, 34, 0.94);
+    color: #f5f0e8;
+
+    border: 1px solid #c7ae91;
+    border-radius: 30px;
+
+    font-family: Georgia, serif;
+    font-size: clamp(0.85rem, 1.2vw, 1rem);
+    text-align: center;
+
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translate(-50%, 10px);
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease,
+        visibility 0.25s ease;
+}
+
+/* Hinweis unten */
+.scroll-guard-hint.is-bottom {
+    bottom: 28px;
+    top: auto;
+}
+
+/* Hinweis oben */
+.scroll-guard-hint.is-top {
+    top: calc(
+        var(--journey-navbar-height, 56px) + 20px
+    );
+    bottom: auto;
+}
+
+/* Sichtbarer Hinweis */
+.scroll-guard-hint.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-guard-hint {
+        transition: none;
+    }
+}
