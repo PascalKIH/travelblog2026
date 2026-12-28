@@ -1,55 +1,61 @@
 
-export function addSydneyPostcard(map, imageUrl) {
-    const center = [151.2093, -33.8688];
+import {
+    JOURNEY_CONFIG
+} from './journeyConfic.js';
 
-    // Fenstergröße beim Erstellen der Postkarte erfassen
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+export function addAllPostcards(map, destinations, urls) {
+    const aspectRatio =
+        window.innerWidth / window.innerHeight;
 
-    // Geografische Breite zunächst beibehalten
-    const width = 0.08;
+    const width = JOURNEY_CONFIG.postcardWidth;
 
-    // Gewünschtes Bildseitenverhältnis
-    const aspectRatio = viewportWidth / viewportHeight;
+    for (const destination of destinations) {
+        const imageUrl = urls.get(destination.id);
 
-    // Mercator-Korrektur für den Breitengrad von Sydney
-    const latitudeRadians = center[1] * Math.PI / 180;
-    const latitudeCorrection = Math.cos(latitudeRadians);
-
-    // Höhe passend zum Seitenverhältnis berechnen
-    const height = (width / aspectRatio) * latitudeCorrection;
-
-    const west = center[0] - width / 2;
-    const east = center[0] + width / 2;
-    const north = center[1] + height / 2;
-    const south = center[1] - height / 2;
-
-    map.addSource('sydney-postcard', {
-        type: 'image',
-        url: imageUrl,
-        coordinates: [
-            [west, north],
-            [east, north],
-            [east, south],
-            [west, south]
-        ]
-    });
-
-    map.addLayer({
-        id: 'sydney-postcard-layer',
-        type: 'raster',
-        source: 'sydney-postcard',
-        paint: {
-            'raster-opacity': 1,
-            'raster-fade-duration': 0
+        if (!imageUrl) {
+            console.warn(
+                `Keine Postkarte für ${destination.name}`
+            );
+            continue;
         }
-    });
 
-    console.log('Sydney-Postkarte erstellt:', {
-        viewportWidth,
-        viewportHeight,
-        aspectRatio,
-        geographicWidth: width,
-        geographicHeight: height
-    });
+        const [longitude, latitude] = destination.coords;
+
+        const latitudeCorrection =
+            Math.cos(latitude * Math.PI / 180);
+
+        const height =
+            (width / aspectRatio) * latitudeCorrection;
+
+        const west = longitude - width / 2;
+        const east = longitude + width / 2;
+        const north = latitude + height / 2;
+        const south = latitude - height / 2;
+
+        const sourceId = `postcard-${destination.id}`;
+        const layerId = `postcard-layer-${destination.id}`;
+
+        map.addSource(sourceId, {
+            type: 'image',
+            url: imageUrl,
+            coordinates: [
+                [west, north],
+                [east, north],
+                [east, south],
+                [west, south]
+            ]
+        });
+
+        map.addLayer({
+            id: layerId,
+            type: 'raster',
+            source: sourceId,
+            paint: {
+                'raster-opacity': 1,
+                'raster-fade-duration': 0
+            }
+        });
+    }
+
+    console.log(`${destinations.length} Postkarten eingebunden.`);
 }

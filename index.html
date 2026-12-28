@@ -1,101 +1,70 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fernweh & Routen | Mein Travel Blog</title>
-    <link rel="stylesheet" href="node_modules/mapbox-gl/dist/mapbox-gl.css">
-    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Fernweh-Logbuch | Australien</title>
+
+    <link rel="stylesheet"
+          href="node_modules/mapbox-gl/dist/mapbox-gl.css">
+    <link rel="stylesheet"
+          href="node_modules/bootstrap/dist/css/bootstrap.min.css">
+
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/australia.css">
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
+
+<body class="bg-light">
+
     <nav class="navbar navbar-expand-lg sticky-top shadow-sm navbar-background">
         <div class="container">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="index.html">
-                <i class="bi bi-compass text-warning fs-4 me-2"></i>
-                <span class="text-color">Fernweh-Logbuch</span>
+            <a class="navbar-brand fw-bold text-color"
+               href="index.html">
+                Fernweh-Logbuch
             </a>
-            <div class="form-check form-switch ms-auto">
-                <input class="form-check-input" type="checkbox" role="switch" id="gridToggle">
-                <label class="form-check-label text-light" for="gridToggle">Grid anzeigen</label>
-            </div>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNav"
+                    aria-label="Navigation öffnen">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="index.html">Start</a>
+                        <a class="nav-link active"
+                           href="index.html">Start</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="templates.html">Templates</a>
+                        <a class="nav-link"
+                           href="australia.html">Reisetagebuch</a>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Scrollbereich für die Kamerafahrt nach Sydney -->
-    <div id="sydney-scroll-track">
-
-        <main class="map-content" aria-label="Interaktive Reisekarte">
-            <div id="map-canvas">
-                <div id="map"></div>
-            </div>
-        </main>
-
+    <!-- Eine gemeinsame Mapbox-Karte -->
+    <div id="journey-map-layer" aria-hidden="true">
+        <div id="map"></div>
     </div>
 
-    <!-- Test: Sydney-Cover im selben Dokument wie Mapbox -->
-    <section class="destination" id="sydney"
-            aria-labelledby="title-sydney">
+    <!-- HTML-Cover während der Kartenübergänge -->
+    <div id="journey-cover-overlay"
+         aria-hidden="true"></div>
 
-        <div class="chapter-cover" id="sydney-cover">
-            <div class="container">
-                <div class="row align-items-center">
+    <!-- Wird von main.js aufgebaut -->
+    <main id="journey-content"></main>
 
-                    <div class="col-12 col-lg-7">
-                        <div class="destination__visual">
-                            <div class="destination__image-placeholder">
-                                <span>01</span>
-                                <p>Platz für dein Foto aus Sydney</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-lg-5">
-                        <div class="destination__content">
-                            <p class="eyebrow">
-                                Stopp 01 / 08 · New South Wales
-                            </p>
-
-                            <h2 id="title-sydney">Sydney</h2>
-
-                            <p class="destination__lead">
-                                Hier kommt deine Kapitel-Einleitung hin.
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <div class="chapter-content">
-            <div class="container">
-                <p>
-                    Platz für deinen Reisebericht,
-                    Erlebnisse und persönliche Tipps.
-                </p>
-            </div>
-        </div>
-
-    </section>
-    <script type="module" src="js/main.js"></script>
-    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="node_modules/@turf/turf/turf.min.js"></script>
     <script src="node_modules/mapbox-gl/dist/mapbox-gl.js"></script>
     <script src="node_modules/html-to-image/dist/html-to-image.js"></script>
+    <script src="node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script type="module" src="js/main.js"></script>
 </body>
-</html> 
+</html>

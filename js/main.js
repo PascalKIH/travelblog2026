@@ -1,133 +1,228 @@
-import{ initMap,createRoadAnimation,createFlightAnimation } from './map.js';
-import { addSydneyPostcard } from './postcards.js';
-import { captureSydneyCover, releaseSydneyCover } from './coverCapture.js';
-import { initSydneyScrollAnimation } from './scrollAnimation.js';
-document.addEventListener('DOMContentLoaded', () => {
-captureSydneyCover()
-    .then((url) => {
-        console.log('Temporärer Sydney-Screenshot bereit.');
 
-        // Nur zum Testen:
-        const preview = document.createElement('img');
+import { initMap } from './map.js';
+import {
+    initVehicleAnimation
+} from './vehicleAnimation.js';
+import {
+    JOURNEY_CONFIG,
+    DESTINATIONS
+} from './journeyConfic.js';
 
-        preview.src = url;
-        preview.alt = 'Automatisch erzeugtes Sydney-Cover';
-        preview.style.width = '100%';
-        preview.style.display = 'block';
+import {
+    captureAllCovers,
+    releaseAllCovers
+} from './coverCapture.js';
 
-        document.body.appendChild(preview);
-    })
-    .catch((error) => {
-        console.error('Fehler beim Erstellen des Covers:', error);
+import {
+    addAllPostcards
+} from './postcards.js';
+
+import {
+    initJourneyScrollAnimation
+} from './scrollanimation.js';
+
+
+// ==========================================
+// 1. ALLE KAPITEL LADEN
+// ==========================================
+
+async function loadChapters() {
+    const response = await fetch('australia.html');
+
+    if (!response.ok) {
+        throw new Error(
+            `australia.html konnte nicht geladen werden: ${response.status}`
+        );
+    }
+
+    const html = await response.text();
+
+    const sourceDocument = new DOMParser()
+        .parseFromString(html, 'text/html');
+
+    const container = document.getElementById(
+        'journey-content'
+    );
+
+    if (!container) {
+        throw new Error('journey-content nicht gefunden.');
+    }
+
+    for (let index = 0; index < DESTINATIONS.length; index++) {
+        const destination = DESTINATIONS[index];
+
+        const sourceSection = sourceDocument.getElementById(
+            destination.id
+        );
+
+        if (!sourceSection) {
+            throw new Error(
+                `Kapitel fehlt: ${destination.id}`
+            );
+        }
+
+        const section = document.importNode(
+            sourceSection,
+            true
+        );
+
+        const cover = section.querySelector(
+            '.chapter-cover'
+        );
+
+        if (!cover) {
+            throw new Error(
+                `Cover fehlt: ${destination.id}`
+            );
+        }
+
+        // Scrollstrecke vorbereiten
+        const track = document.createElement('div');
+
+        track.className = 'journey-track';
+        track.id = `journey-track-${destination.id}`;
+        track.dataset.index = String(index);
+
+        track.style.height =
+            `${JOURNEY_CONFIG.scrollHeight}svh`;
+
+        // Sticky-Bereich zunächst OHNE Cover
+        const stage = document.createElement('div');
+        stage.className = 'journey-stage';
+
+        track.appendChild(stage);
+
+        // Wichtig:
+        // Das Cover bleibt zunächst im HTML-Kapitel!
+        // Nur so wird es vollständig sichtbar aufgenommen.
+
+        container.appendChild(track);
+        container.appendChild(section);
+    }
+
+    console.log('Alle acht Reiseziele geladen.');
+}
+
+
+// ==========================================
+// 2. COVER NACH DEM SCREENSHOT VERSCHIEBEN
+// ==========================================
+
+function moveCoversIntoStages() {
+    for (const destination of DESTINATIONS) {
+        const cover = document.getElementById(
+            `${destination.id}-cover`
+        );
+
+        const stage = document.querySelector(
+            `#journey-track-${destination.id} .journey-stage`
+        );
+
+        if (!cover || !stage) {
+            throw new Error(
+                `Cover oder Sticky-Bereich fehlt: ${destination.id}`
+            );
+        }
+
+        // Exakt das Prinzip deiner Sydney-Version:
+        // Das ECHTE Cover wird verschoben.
+        // Kein Klonen, kein separates Overlay.
+        stage.appendChild(cover);
+    }
+
+    console.log('Alle Original-Cover in Sticky-Bereiche verschoben.');
+}
+
+
+// ==========================================
+// 3. AUF MAPBOX WARTEN
+// ==========================================
+
+function waitForMap(map) {
+    return new Promise((resolve, reject) => {
+        if (map.loaded()) {
+            resolve();
+            return;
+        }
+
+        map.once('load', resolve);
+        map.once('error', reject);
     });
+}
+
+
+// ==========================================
+// 4. REISE INITIALISIEREN
+// ==========================================
+
+async function initialize() {
+    await loadChapters();
 
     const map = initMap('map');
+
     // Manuelle Kartensteuerung deaktivieren
-    map.scrollZoom.disable();       // Mausrad und Trackpad
-    map.boxZoom.disable();          // Zoom durch Auswahlrahmen
-    map.doubleClickZoom.disable();  // Doppelklick
-    map.dragPan.disable();          // Karte verschieben
-    map.dragRotate.disable();       // Karte drehen
-    map.keyboard.disable();         // Tastatursteuerung
-    map.touchZoomRotate.disable();  // Touch-Zoom und Rotation
-        window.addEventListener('resize', () => {
-            map.resize();
-        });
+    map.scrollZoom.disable();
+    map.boxZoom.disable();
+    map.doubleClickZoom.disable();
+    map.dragPan.disable();
+    map.dragRotate.disable();
+    map.keyboard.disable();
+    map.touchZoomRotate.disable();
 
-        const navCollapse = document.getElementById('mainNav');
-
-        navCollapse?.addEventListener('shown.bs.collapse', () => {
-            map.resize();
-        });
-
-        navCollapse?.addEventListener('hidden.bs.collapse', () => {
-            map.resize();
-        });
-
-
-        map.on('style.load', () => {
-            map.setFog({}); // Set the default atmosphere style
-        });
-
-
-        // Screenshot und Karte können unabhängig voneinander laden.
-        // Erst wenn beide bereit sind, wird die Postkarte eingefügt.
-        const mapReady = new Promise((resolve, reject) => {
-            if (map.loaded()) {
-                resolve();
-            } else {
-                map.once('load', resolve);
-                map.once('error', reject);
-            }
-        });
-
-
-        Promise.all([
-            mapReady,
-            captureSydneyCover()
-        ])
-            .then(([, imageUrl]) => {
-
-                // 1. Screenshot als Mapbox-Postkarte verwenden
-                addSydneyPostcard(map, imageUrl);
-
-                // 2. Echtes HTML-Cover über die Karte verschieben
-                const cover = document.getElementById('sydney-cover');
-                const mapContent = document.querySelector(
-                    '#sydney-scroll-track .map-content'
-                );
-
-                if (!cover || !mapContent) {
-                    throw new Error(
-                        'Sydney-Cover oder Kartenbereich nicht gefunden.'
-                    );
-                }
-
-                mapContent.appendChild(cover);
-
-                // 3. Scrollanimation aktivieren
-                initSydneyScrollAnimation(map);
-
-                console.log('Sydney-Übergang vorbereitet.');
-            })
-            .catch((error) => {
-                console.error(
-                    'Sydney-Übergang konnte nicht initialisiert werden:',
-                    error
-                );
-            });
-
-
-
-    map.on('load',async () => {
-        //Drei sekunden warten, bevor die Animationen starten
-        //await createFlightAnimation(map, [8.6821, 50.1109], [151.2093, -33.8688]);
-        //await createRoadAnimation(map);
+    map.on('style.load', () => {
+        map.setFog({});
     });
-    const gridToggle = document.getElementById('gridToggle');
-    gridToggle.addEventListener('change', () => {
-    document.body.classList.toggle('debug-grid', gridToggle.checked);
-    localStorage.setItem('showGrid', gridToggle.checked);
+
+    // WICHTIG:
+    // Screenshots werden erstellt, während
+    // die Cover noch normal im HTML stehen.
+    const [coverUrls] = await Promise.all([
+        captureAllCovers(DESTINATIONS),
+        waitForMap(map)
+    ]);
+
+    console.log('Alle Cover-Screenshots erstellt.');
+
+    // Screenshots auf der Karte platzieren
+    addAllPostcards(
+        map,
+        DESTINATIONS,
+        coverUrls
+    );
+
+        // Erst jetzt die echten HTML-Cover verschieben
+        moveCoversIntoStages();
+
+        // Flugzeug, Auto und Routen vorbereiten
+        const vehicles = await initVehicleAnimation(map);
+
+        // Gemeinsame Scrollsteuerung starten
+        initJourneyScrollAnimation(map, vehicles);
+
+    // Kartenhöhe bei Fensteränderungen aktualisieren
+    window.addEventListener('resize', () => {
+        map.resize();
+    });
+
+    // Speicher beim Verlassen freigeben
+    window.addEventListener(
+        'pagehide',
+        releaseAllCovers,
+        { once: true }
+    );
+
+    console.log(
+        'Australienreise mit originalem Cover-Übergang initialisiert.'
+    );
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initialize().catch(error => {
+        console.error(
+            'Fehler beim Aufbau der Australienreise:',
+            error
+        );
+
+        releaseAllCovers();
     });
 });
-document.addEventListener("DOMContentLoaded", () => {
-    // Filter-Buttons über der Karte umschalten
-    const filterButtons = document.querySelectorAll("#weltkarte .btn-group .btn");
-    
-    filterButtons.forEach(button => {
-        button.addEventListener("click", () => {
-            // Aktiven Zustand bei allen Buttons entfernen
-            filterButtons.forEach(btn => {
-                btn.classList.remove("active", "btn-dark");
-                btn.classList.add("btn-outline-dark");
-            });
-            
-            // Geklickten Button hervorheben
-            button.classList.add("active", "btn-dark");
-            button.classList.remove("btn-outline-dark");
-            
-            console.log("Gewählter Kontinent:", button.textContent);
-        });
-    });
-});
-window.addEventListener('pagehide', releaseSydneyCover);

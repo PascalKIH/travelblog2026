@@ -285,3 +285,301 @@ body.debug-grid [class*="col"] {
     display: block;
     min-height: auto;
 }
+
+/* ==========================================
+   GEMEINSAME REISEANIMATION
+   ========================================== */
+
+:root {
+    --journey-navbar-height: 56px;
+}
+
+body {
+    display: block;
+    background: #f5f0e8;
+}
+
+/* Eine einzige Mapbox-Karte */
+#journey-map-layer {
+    position: fixed;
+    top: var(--journey-navbar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#journey-map-layer #map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Alle Reiseinhalte liegen im normalen Scrollfluss */
+#journey-content {
+    position: relative;
+    z-index: 1;
+}
+
+/* Transparente Scrollstrecken:
+   Hier ist die Karte im Hintergrund sichtbar */
+.journey-track {
+    position: relative;
+    width: 100%;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* Normale HTML-Kapitel */
+#journey-content > .destination {
+    position: relative;
+    z-index: 2;
+    display: block;
+    min-height: auto;
+    background: #f5f0e8;
+}
+
+/* Kapitel-Cover */
+#journey-content .chapter-cover {
+    width: 100%;
+    height: calc(
+        100svh - var(--journey-navbar-height)
+    );
+    min-height: 0;
+    background: #f5f0e8;
+}
+
+/* Lesbarer Reisebericht */
+#journey-content .chapter-content {
+    position: relative;
+    background: #f5f0e8;
+    padding: 4rem 0 6rem;
+    min-height: 35svh;
+}
+
+/* Alle Cover liegen exakt übereinander */
+
+
+.journey-overlay-cover > .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.journey-overlay-cover > .container > .row {
+    width: 100%;
+}
+
+.journey-overlay-cover h2 {
+    font-family: Georgia, serif;
+    font-size: clamp(3rem, 6vw, 6rem);
+    color: #5c4033;
+}
+
+.journey-overlay-cover .destination__content {
+    padding: clamp(1.5rem, 3vw, 3rem);
+}
+
+/* Navbar bleibt immer bedienbar */
+body > .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Auch auf Smartphones bleibt die Karte
+   auf den sichtbaren Bereich begrenzt */
+@media (max-width: 767.98px) {
+    #journey-content .chapter-cover {
+        height: calc(
+            100svh - var(--journey-navbar-height)
+        );
+    }
+
+    .journey-overlay-cover .destination__visual {
+        min-height: 0;
+        height: 40svh;
+    }
+
+    .journey-overlay-cover .destination__content {
+        padding: 1rem 0;
+    }
+}
+
+/* ==========================================
+   ORIGINALER STICKY-COVER-ÜBERGANG
+   ========================================== */
+
+.journey-track {
+    position: relative;
+    width: 100%;
+    background: transparent;
+    pointer-events: none;
+}
+
+.journey-stage {
+    position: sticky;
+    top: var(--journey-navbar-height);
+
+    width: 100%;
+    height: calc(
+        100svh - var(--journey-navbar-height)
+    );
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Das echte HTML-Cover liegt direkt über der Karte */
+.journey-stage > .chapter-cover {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+
+    background: #f5f0e8;
+    overflow: hidden;
+    transition: none;
+}
+
+.journey-stage > .chapter-cover > .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.journey-stage > .chapter-cover > .container > .row {
+    width: 100%;
+}
+
+/* Die Karte bleibt hinter den Sticky-Bereichen */
+#journey-map-layer {
+    position: fixed;
+    top: var(--journey-navbar-height);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Der Reisebericht folgt unmittelbar
+   auf die jeweilige Scrollanimation */
+#journey-content > .destination {
+    position: relative;
+    z-index: 2;
+    display: block;
+    min-height: 0;
+    background: #f5f0e8;
+}
+
+#journey-content .chapter-content {
+    background: #f5f0e8;
+    padding: 4rem 0 6rem;
+}
+
+/* ==========================================
+   COVER WIE IN DER ORIGINALEN SYDNEY-VERSION
+   ========================================== */
+
+/* Vor dem Screenshot:
+   Cover befindet sich im normalen Kapitel */
+#journey-content > .destination > .chapter-cover {
+    display: block;
+    width: 100%;
+    height: 100svh;
+    min-height: 0;
+    opacity: 1;
+    visibility: visible;
+    position: relative;
+    background-color: #f5f0e8;
+}
+
+/* Sticky-Bereich während der Kartenanimation */
+#journey-content .journey-stage {
+    position: sticky;
+    top: var(--journey-navbar-height);
+
+    width: 100%;
+    height: calc(
+        100svh - var(--journey-navbar-height)
+    );
+
+    overflow: hidden;
+    isolation: isolate;
+}
+
+/* Nach dem Screenshot:
+   Echtes HTML-Cover liegt über Mapbox */
+#journey-content .journey-stage > .chapter-cover {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+
+    z-index: 2;
+
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+
+    background-color: #f5f0e8;
+    overflow: hidden;
+
+    transition: none;
+}
+
+#journey-content .journey-stage > .chapter-cover > .container {
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+#journey-content .journey-stage > .chapter-cover > .container > .row {
+    width: 100%;
+}
+
+/* Karte während der Scrollstrecken sichtbar */
+#journey-content .journey-track {
+    position: relative;
+    background: transparent;
+}
+
+/* Reisebericht schließt ohne zweites Cover an */
+#journey-content > .destination {
+    display: block;
+    min-height: 0;
+    background: #f5f0e8;
+}
+
+#journey-content > .destination > .chapter-content {
+    position: relative;
+    background: #f5f0e8;
+}
+/* Flugzeug und Auto auf der Mapbox-Karte */
+
+.journey-vehicle {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .35));
+}
+
+.journey-vehicle svg {
+    display: block;
+}

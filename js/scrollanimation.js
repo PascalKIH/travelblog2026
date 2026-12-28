@@ -1,76 +1,199 @@
 
-export function initSydneyScrollAnimation(map) {
-    const track = document.getElementById('sydney-scroll-track');
-    const cover = document.getElementById('sydney-cover');
+import {
+    JOURNEY_CONFIG as CONFIG,
+    DESTINATIONS
+} from './journeyConfic.js';
+
+// ==========================================
+// HILFSFUNKTIONEN
+// ==========================================
+
+function clamp(value) {
+    return Math.max(0, Math.min(1, value));
+}
+
+function lerp(a, b, t) {
+    return a + (b - a) * t;
+}
+
+function smoothstep(value) {
+    const t = clamp(value);
+    return t * t * (3 - 2 * t);
+}
+
+function phase(progress, start, end) {
+    return smoothstep(
+        (progress - start) /
+        Math.max(0.00001, end - start)
+    );
+}
+
+function interpolateCenter(from, to, t) {
+    return [
+        lerp(from[0], to[0], t),
+        lerp(from[1], to[1], t)
+    ];
+}
+
+// ==========================================
+// DEUTSCHLAND -> SYDNEY
+// Originale Kamerabewegung
+// ==========================================
+
+function initialCamera(progress) {
+    const destination = DESTINATIONS[0];
+
+    if (progress <= CONFIG.initialArrivalProgress) {
+        const t = phase(
+            progress,
+            0,
+            CONFIG.initialArrivalProgress
+        );
+
+        const center = interpolateCenter(
+            CONFIG.startCenter,
+            destination.coords,
+            t
+        );
+
+        let zoom;
+
+        if (t < 0.35) {
+            zoom = lerp(
+                CONFIG.startZoom,
+                CONFIG.initialTravelZoom,
+                smoothstep(t / 0.35)
+            );
+        } else {
+            zoom = lerp(
+                CONFIG.initialTravelZoom,
+                CONFIG.initialArrivalZoom,
+                smoothstep((t - 0.35) / 0.65)
+            );
+        }
+
+        return { center, zoom };
+    }
+
+    if (progress <= CONFIG.initialZoomStart) {
+        return {
+            center: destination.coords,
+            zoom: CONFIG.initialArrivalZoom
+        };
+    }
+
+    return {
+        center: destination.coords,
+        zoom: lerp(
+            CONFIG.initialArrivalZoom,
+            CONFIG.finalZoom,
+            phase(progress, CONFIG.initialZoomStart, 1)
+        )
+    };
+}
+
+// ==========================================
+// FAHRT ZWISCHEN ZWEI REISEZIELEN
+// ==========================================
+
+function travelCamera(index, progress) {
+    const from = DESTINATIONS[index - 1];
+    const to = DESTINATIONS[index];
+
+    // Phase 1: Vom bisherigen Ort herauszoomen
+    if (progress <= 0.20) {
+        return {
+            center: from.coords,
+            zoom: lerp(
+                CONFIG.finalZoom,
+                CONFIG.travelZoom,
+                phase(progress, 0, 0.20)
+            )
+        };
+    }
+
+    // Phase 2: Zum nächsten Ort fahren
+    if (progress <= 0.55) {
+        const t = phase(progress, 0.20, 0.55);
+
+        return {
+            center: interpolateCenter(
+                from.coords,
+                to.coords,
+                t
+            ),
+            zoom: CONFIG.travelZoom
+        };
+    }
+
+    // Phase 3: Ankunft
+    if (progress <= 0.65) {
+        return {
+            center: to.coords,
+            zoom: CONFIG.travelZoom
+        };
+    }
+
+    // Phase 4: Auf die Postkarte zoomen
+    return {
+        center: to.coords,
+        zoom: lerp(
+            CONFIG.travelZoom,
+            CONFIG.finalZoom,
+            phase(progress, 0.65, 1)
+        )
+    };
+}
+
+// ==========================================
+// SCROLLANIMATION INITIALISIEREN
+// ==========================================
+
+export function initJourneyScrollAnimation(map, vehicles) {
+    const tracks = [
+        ...document.querySelectorAll('.journey-track')
+    ];
+
+    const covers = tracks.map(track =>
+        track.querySelector('.chapter-cover')
+    );
+
     const navbar = document.querySelector('.navbar');
 
-    if (!track || !cover) {
-        console.error('Sydney-Scrollanimation: Elemente fehlen.');
-        return;
-    }
-
-    // ==========================================
-    // EINSTELLUNGEN
-    // ==========================================
-
-    const CONFIG = {
-        // Startpunkt: Deutschland
-        startCenter: [8.6821, 50.1109],
-        startZoom: 4,
-
-        // Zielpunkt: Sydney
-        sydneyCenter: [151.2093, -33.8688],
-
-        // Zoom während der Reise
-        travelZoom: 1.5,
-
-        // Zoom bei Ankunft über Sydney
-        // Niedriger = mehr Umgebung sichtbar
-        arrivalZoom: 3.5,
-
-        // Maximaler Zoom auf die Postkarte
-        finalZoom: 13.5,
-
-        // Ende der Bewegung nach Sydney
-        // 0.55 = nach 55 % der Scrollstrecke
-        arrivalProgress: 0.55,
-
-        // Beginn des finalen Heranzoomens
-        zoomStartProgress: 0.65,
-
-        // Beginn der HTML-Überblendung
-        coverStartProgress: 0.99
-    };
-
-    // ==========================================
-    // HILFSFUNKTIONEN
-    // ==========================================
-
-    function clamp(value) {
-        return Math.max(0, Math.min(1, value));
-    }
-
-    function lerp(a, b, t) {
-        return a + (b - a) * t;
-    }
-
-    // Sanftes Beschleunigen und Abbremsen
-    function smoothstep(t) {
-        t = clamp(t);
-        return t * t * (3 - 2 * t);
-    }
-
-    // Fortschritt innerhalb einer Phase
-    function phaseProgress(progress, start, end) {
-        return smoothstep(
-            (progress - start) / (end - start)
+    if (tracks.length !== DESTINATIONS.length) {
+        throw new Error(
+            `Erwartet: ${DESTINATIONS.length} Scrollstrecken, ` +
+            `gefunden: ${tracks.length}`
         );
     }
 
-    function getProgress() {
+    if (covers.some(cover => !cover)) {
+        throw new Error(
+            'Mindestens ein HTML-Cover fehlt.'
+        );
+    }
+
+    // Originale Cover-Überblendung
+    function setCover(index, progress) {
+        covers.forEach((cover, i) => {
+            if (i !== index) {
+                cover.style.opacity = '0';
+                return;
+            }
+
+            const opacity = phase(
+                progress,
+                CONFIG.coverStartProgress,
+                1
+            );
+
+            cover.style.opacity = String(opacity);
+            cover.style.pointerEvents = 'none';
+        });
+    }
+
+    function getProgress(track, navbarHeight) {
         const rect = track.getBoundingClientRect();
-        const navbarHeight =
-            navbar?.getBoundingClientRect().height ?? 0;
 
         const visibleHeight =
             window.innerHeight - navbarHeight;
@@ -86,108 +209,80 @@ export function initSydneyScrollAnimation(map) {
     }
 
     // ==========================================
-    // KAMERASTEUERUNG
+    // KAMERA UND COVER AKTUALISIEREN
     // ==========================================
 
-    function updateCamera() {
-        const progress = getProgress();
+    function update() {
+        const navbarHeight =
+            navbar?.getBoundingClientRect().height ?? 0;
 
-        let center;
-        let zoom;
+        document.documentElement.style.setProperty(
+            '--journey-navbar-height',
+            `${navbarHeight}px`
+        );
 
-        // PHASE 1:
-        // Von Deutschland nach Sydney reisen
-        if (progress <= CONFIG.arrivalProgress) {
-            const t = phaseProgress(
-                progress,
-                0,
-                CONFIG.arrivalProgress
-            );
+        let activeIndex = -1;
+        let activeProgress = 0;
 
-            center = [
-                lerp(
-                    CONFIG.startCenter[0],
-                    CONFIG.sydneyCenter[0],
-                    t
-                ),
-                lerp(
-                    CONFIG.startCenter[1],
-                    CONFIG.sydneyCenter[1],
-                    t
-                )
-            ];
+        for (let i = 0; i < tracks.length; i++) {
+            const rect = tracks[i].getBoundingClientRect();
 
-            // Erst herauszoomen, dann leicht
-            // an den Ankunftszoom annähern
-            if (t < 0.35) {
-                const zoomT = smoothstep(t / 0.35);
+            if (
+                rect.top <= navbarHeight &&
+                rect.bottom > navbarHeight
+            ) {
+                activeIndex = i;
 
-                zoom = lerp(
-                    CONFIG.startZoom,
-                    CONFIG.travelZoom,
-                    zoomT
-                );
-            } else {
-                const zoomT = smoothstep(
-                    (t - 0.35) / 0.65
+                activeProgress = getProgress(
+                    tracks[i],
+                    navbarHeight
                 );
 
-                zoom = lerp(
-                    CONFIG.travelZoom,
-                    CONFIG.arrivalZoom,
-                    zoomT
-                );
+                break;
             }
         }
 
-        // PHASE 2:
-        // Sydney bleibt mittig, Überblick behalten
-        else if (progress <= CONFIG.zoomStartProgress) {
-            center = CONFIG.sydneyCenter;
-            zoom = CONFIG.arrivalZoom;
+        // Während des Lesens kein Cover überblenden
+        if (activeIndex === -1) {
+            vehicles.update(-1, 0);
+            covers.forEach(cover => {
+                cover.style.opacity = '0';
+            });
+
+            return;
         }
 
-        // PHASE 3:
-        // Auf die Postkarte zoomen
-        else {
-            const t = phaseProgress(
-                progress,
-                CONFIG.zoomStartProgress,
-                1
-            );
+        const camera = activeIndex === 0
+            ? initialCamera(activeProgress)
+            : travelCamera(activeIndex, activeProgress);
 
-            center = CONFIG.sydneyCenter;
+        const vehiclePosition =vehicles.update(activeIndex, activeProgress);
+        // Kamera folgt während der eigentlichen Fahrt
+        // dem Flugzeug beziehungsweise Auto.
+        const isFlying =
+            activeIndex === 0 &&
+            activeProgress < CONFIG.initialArrivalProgress;
 
-            zoom = lerp(
-                CONFIG.arrivalZoom,
-                CONFIG.finalZoom,
-                t
-            );
+        const isDriving =
+            activeIndex > 0 &&
+            activeProgress >= 0.20 &&
+            activeProgress < 0.55;
+
+        if (vehiclePosition && (isFlying || isDriving)) {
+            camera.center = vehiclePosition;
         }
-
         map.jumpTo({
-            center,
-            zoom,
+            center: camera.center,
+            zoom: camera.zoom,
             pitch: 0,
             bearing: 0
         });
 
-        // ==========================================
-        // HTML-COVER EINBLENDEN
-        // ==========================================
-
-        const coverProgress = phaseProgress(
-            progress,
-            CONFIG.coverStartProgress,
-            1
-        );
-
-        cover.style.opacity = coverProgress;
-        cover.style.pointerEvents = 'none';
+        setCover(activeIndex, activeProgress);
     }
 
     // ==========================================
-    // SCROLL-EVENT
+    // SCROLL-EVENTS
     // ==========================================
 
     let scheduled = false;
@@ -198,7 +293,7 @@ export function initSydneyScrollAnimation(map) {
         scheduled = true;
 
         requestAnimationFrame(() => {
-            updateCamera();
+            update();
             scheduled = false;
         });
     }
@@ -207,7 +302,14 @@ export function initSydneyScrollAnimation(map) {
         passive: true
     });
 
-    updateCamera();
+    window.addEventListener('resize', () => {
+        map.resize();
+        onScroll();
+    });
 
-    console.log('Sydney-Scrollanimation aktiviert.');
+    update();
+
+    console.log(
+        `${tracks.length} Reiseanimationen aktiviert.`
+    );
 }
