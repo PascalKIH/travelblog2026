@@ -1,26 +1,26 @@
 
 export function initScrollGuard() {
-    const sections = [
-        ...document.querySelectorAll(
+    const reports = Array.from(
+        document.querySelectorAll(
             '#journey-content > .destination'
         )
-    ];
+    );
+
+    if (reports.length === 0) return;
 
     const navbar = document.querySelector('.navbar');
 
-    const IDLE_DELAY = 450;
-    const RELEASE_DISTANCE = 24;
+    const PAUSE_MS = 100;
+    const EPSILON = 0.5;
 
-    let locked = false;
-    let lockDirection = 0;
-    let lockBoundary = null;
-    let releasedBoundary = null;
-
+    let lock = null;
+    let bypass = null;
     let idleTimer = null;
-    let ready = false;
-    let lastTouchY = null;
+    let touchY = null;
+    let gestureId = 0;
 
-    // Hinweis erstellen
+    document.documentElement.style.scrollBehavior = 'auto';
+
     const hint = document.createElement('div');
     hint.className = 'scroll-guard-hint';
     hint.setAttribute('role', 'status');
@@ -28,275 +28,356 @@ export function initScrollGuard() {
 
     document.body.appendChild(hint);
 
-    function navbarHeight() {
-        return navbar?.getBoundingClientRect().height ?? 0;
+    function clampScroll(y) {
+        const max = Math.max(
+            0,
+            document.documentElement.scrollHeight -
+            window.innerHeight
+        );
+
+        return Math.max(0, Math.min(max, y));
     }
 
-    function getBoundaries() {
-        const offset = navbarHeight();
+    // Tatsächliche sichtbare Grenzen der Berichte
+    function getLimits() {
+        const navbarHeight =
+            navbar?.getBoundingClientRect().height ?? 0;
 
-        return sections.map(section => {
-            const rect = section.getBoundingClientRect();
+        return reports.map(report => {
+            const rect = report.getBoundingClientRect();
+
+            const top = rect.top + window.scrollY;
+            const bottom = rect.bottom + window.scrollY;
 
             return {
-                start: rect.top + window.scrollY - offset,
-                end: rect.bottom + window.scrollY - offset
+                name: report.id,
+
+                // Anfang direkt unter der Navbar
+                start: top - window.innerHeight,
+
+                // Ende am unteren Bildschirmrand
+                end: bottom - window.innerHeight,
+
+                // Nur sperren, wenn danach
+                // eine weitere Kartenfahrt folgt
+                hasNextMap:
+                    report.nextElementSibling?.classList
+                        .contains('journey-track') ?? false
             };
         });
     }
-
 
     function hideHint() {
         hint.classList.remove('is-visible');
     }
 
-    function showHint() {
-        const down = lockDirection > 0;
-
-        hint.textContent = down
-            ? '↓ Scrolle nach unten, um weiterzugehen'
-            : '↑ Scrolle nach oben, um weiterzugehen';
-
-        hint.classList.toggle('is-bottom', down);
-        hint.classList.toggle('is-top', !down);
-        hint.classList.add('is-visible');
-    }
-
-    function resetIdleTimer() {
+    function scheduleHint() {
         clearTimeout(idleTimer);
 
         idleTimer = setTimeout(() => {
-            if (locked) {
-                ready = true;
-                showHint();
-            }
-        }, IDLE_DELAY);
+            if (!lock) return;
+
+            lock.ready = true;
+
+            hint.textContent = lock.direction > 0
+                ? '↓ Scrolle nach unten, um weiterzugehen'
+                : '↑ Scrolle nach oben, um weiterzugehen';
+
+            hint.classList.toggle(
+                'is-bottom',
+                lock.direction > 0
+            );
+
+            hint.classList.toggle(
+                'is-top',
+                lock.direction < 0
+            );
+
+            hint.classList.add('is-visible');
+        }, PAUSE_MS);
     }
 
-    function lockAt(boundary, direction) {
-        locked = true;
-        ready = false;
-        lockDirection = direction;
-        lockBoundary = boundary;
-        releasedBoundary = null;
-
-        hideHint();
-
+    function setPosition(y) {
         window.scrollTo({
-            top: boundary,
+            top: clampScroll(y),
             behavior: 'instant'
         });
-
-        resetIdleTimer();
     }
 
-    function releaseLock() {
-        locked = false;
-        ready = false;
+    function findBoundary(from, to) {
+        const direction = Math.sign(to - from);
+        const matches = [];
 
-        releasedBoundary = lockBoundary;
-        lockBoundary = null;
+        for (const report of getLimits()) {
 
-        clearTimeout(idleTimer);
-        hideHint();
+            if (direction > 0) {
+
+                // Karte -> HTML:
+                // Wenn ein sehr großer Scrollschritt
+                // den Bericht überspringen würde,
+                // am Berichtseingang landen.
+                // KEINE Sperre auslösen.
+                if (
+                    from < report.start - EPSILON &&
+                    to > report.end + EPSILON
+                ) {
+                    matches.push({
+                        type: 'entry',
+                        y: report.start
+                    });
+                }
+
+                // HTML -> nächste Karte:
+                // Nur sperren, wenn wir uns
+                // bereits im Bericht befinden.
+                else if (
+                    report.hasNextMap &&
+                    from >= report.start - EPSILON &&
+                    from <= report.end + EPSILON &&
+                    to > report.end + EPSILON &&
+                    bypass?.id !== `${report.name}:down`
+                ) {
+                    matches.push({
+                        type: 'exit',
+                        id: `${report.name}:down`,
+                        direction: 1,
+                        y: report.end
+                    });
+                }
+            }
+
+            else if (direction < 0) {
+
+                // Karte -> HTML von unten:
+                // Auch hier KEINE Sperre.
+                if (
+                    from > report.end + EPSILON &&
+                    to < report.start - EPSILON
+                ) {
+                    matches.push({
+                        type: 'entry',
+                        y: report.end
+                    });
+                }
+
+                // HTML -> vorherige Karte
+                else if (
+                    from <= report.end + EPSILON &&
+                    from >= report.start - EPSILON &&
+                    to < report.start - EPSILON &&
+                    bypass?.id !== `${report.name}:up`
+                ) {
+                    matches.push({
+                        type: 'exit',
+                        id: `${report.name}:up`,
+                        direction: -1,
+                        y: report.start
+                    });
+                }
+            }
+        }
+
+        // Bei mehreren Übergängen den
+        // nächstgelegenen zuerst behandeln.
+        matches.sort((a, b) =>
+            direction > 0
+                ? a.y - b.y
+                : b.y - a.y
+        );
+
+        return matches[0] ?? null;
     }
 
-    function move(delta) {
+    function move(delta, isTouch = false) {
         if (!delta) return;
 
         const direction = Math.sign(delta);
 
-        // Während der Sperre
-        if (locked) {
-            if (!ready) {
-                resetIdleTimer();
-                return;
+        // Bereits am Berichtsausgang gesperrt
+        if (lock) {
+
+            // Zurück in den Bericht ist erlaubt.
+            if (direction === -lock.direction) {
+                lock = null;
+                bypass = null;
+
+                clearTimeout(idleTimer);
+                hideHint();
             }
 
-            // Nur die angezeigte Richtung erlaubt
-            if (direction !== lockDirection) {
-                resetIdleTimer();
-                return;
+            // Nach Scrollpause darf eine neue
+            // Bewegung den Übergang freigeben.
+            else if (
+                lock.ready &&
+                (
+                    !isTouch ||
+                    gestureId !== lock.gestureId
+                )
+            ) {
+                bypass = {
+                    id: lock.id,
+                    y: lock.y
+                };
+
+                lock = null;
+
+                clearTimeout(idleTimer);
+                hideHint();
             }
 
-            // Neue Scrollbewegung: Sperre aufheben
-            releaseLock();
+            // Weiterhin vollständig gesperrt
+            else {
+                scheduleHint();
+                return;
+            }
         }
 
-        const current = window.scrollY;
+        const from = window.scrollY;
 
-        const maxScroll =
-            document.documentElement.scrollHeight -
-            window.innerHeight;
-
-        const target = Math.max(
-            0,
-            Math.min(maxScroll, current + delta)
-        );
-
-        // Freigegebene Grenze erst nach etwas Abstand
-        // wieder aktivieren.
+        // Freigegebene Grenze erst nach
+        // genügend Abstand wieder aktivieren.
         if (
-            releasedBoundary !== null &&
-            Math.abs(current - releasedBoundary) >
-                RELEASE_DISTANCE
+            bypass &&
+            Math.abs(from - bypass.y) > 20
         ) {
-            releasedBoundary = null;
+            bypass = null;
         }
 
-        const boundaries = getBoundaries();
+        const to = clampScroll(from + delta);
 
+        const boundary = findBoundary(from, to);
 
-        const crossed = boundaries.flatMap(section => {
-        const results = [];
+        if (boundary) {
 
-        // HTML -> Karte nach oben
-        if (
-            direction < 0 &&
-            current > section.start &&
-            target <= section.start
-        ) {
-            results.push(section.start);
+            // Genau an der Grenze stoppen,
+            // BEVOR man darüber hinaus scrollt.
+            setPosition(boundary.y);
+
+            if (boundary.type === 'exit') {
+                lock = {
+                    ...boundary,
+                    ready: false,
+                    gestureId
+                };
+
+                bypass = null;
+                hideHint();
+                scheduleHint();
+            }
         }
 
-        // HTML -> nächste Karte nach unten
-        if (
-            direction > 0 &&
-            current < section.end &&
-            target >= section.end
-        ) {
-            results.push(section.end);
+        else {
+            // Normale Bewegung innerhalb
+            // der Karte oder des HTML-Berichts.
+            setPosition(to);
         }
-
-        return results;
-    })
-    .filter(boundary =>
-        releasedBoundary === null ||
-        Math.abs(boundary - releasedBoundary) >= 2
-    )
-    .sort((a, b) =>
-        direction > 0 ? a - b : b - a
-    );
-
-
-        if (crossed.length > 0) {
-            lockAt(crossed[0], direction);
-            return;
-        }
-
-        window.scrollTo({
-            top: target,
-            behavior: 'instant'
-        });
     }
 
     // Mausrad und Touchpad
-    function onWheel(event) {
+    window.addEventListener('wheel', event => {
         if (event.ctrlKey) return;
+        if (event.deltaY === 0) return;
 
         event.preventDefault();
 
         const multiplier =
             event.deltaMode === 1 ? 16 :
-            event.deltaMode === 2 ? window.innerHeight :
-            1;
+            event.deltaMode === 2
+                ? window.innerHeight
+                : 1;
 
         move(event.deltaY * multiplier);
-    }
 
-    // Smartphone / Tablet
-    function onTouchStart(event) {
-        if (event.touches.length !== 1) return;
-
-        lastTouchY = event.touches[0].clientY;
-    }
-
-    function onTouchMove(event) {
-        if (
-            event.touches.length !== 1 ||
-            lastTouchY === null
-        ) {
-            return;
-        }
-
-        const currentY = event.touches[0].clientY;
-        const delta = lastTouchY - currentY;
-
-        lastTouchY = currentY;
-
-        if (event.cancelable) {
-            event.preventDefault();
-        }
-
-        move(delta);
-    }
-
-    function onTouchEnd() {
-        lastTouchY = null;
-    }
-
-    // Tastatur
-    function onKeyDown(event) {
-        const target = event.target;
-
-        if (
-            target instanceof HTMLElement &&
-            (
-                target.isContentEditable ||
-                /^(INPUT|TEXTAREA|SELECT)$/.test(
-                    target.tagName
-                )
-            )
-        ) {
-            return;
-        }
-
-        let delta = 0;
-
-        switch (event.key) {
-            case 'ArrowDown':
-                delta = 80;
-                break;
-            case 'ArrowUp':
-                delta = -80;
-                break;
-            case 'PageDown':
-                delta = window.innerHeight * 0.8;
-                break;
-            case 'PageUp':
-                delta = -window.innerHeight * 0.8;
-                break;
-            case ' ':
-                delta = event.shiftKey
-                    ? -window.innerHeight * 0.8
-                    : window.innerHeight * 0.8;
-                break;
-            default:
-                return;
-        }
-
-        event.preventDefault();
-        move(delta);
-    }
-
-    window.addEventListener('wheel', onWheel, {
-        passive: false
+    }, {
+        passive: false,
+        capture: true
     });
 
-    window.addEventListener('touchstart', onTouchStart, {
+    // Touchstart
+    window.addEventListener('touchstart', event => {
+        if (event.touches.length !== 1) return;
+
+        gestureId++;
+        touchY = event.touches[0].clientY;
+
+    }, {
         passive: true
     });
 
-    window.addEventListener('touchmove', onTouchMove, {
-        passive: false
+    // Touchbewegung
+    window.addEventListener('touchmove', event => {
+        if (
+            touchY === null ||
+            event.touches.length !== 1
+        ) return;
+
+        const y = event.touches[0].clientY;
+        const delta = touchY - y;
+
+        touchY = y;
+
+        if (!event.cancelable) return;
+
+        event.preventDefault();
+        move(delta, true);
+
+    }, {
+        passive: false,
+        capture: true
     });
 
-    window.addEventListener('touchend', onTouchEnd);
-    window.addEventListener('touchcancel', onTouchEnd);
+    for (const name of ['touchend', 'touchcancel']) {
+        window.addEventListener(name, () => {
+            touchY = null;
+        });
+    }
 
-    window.addEventListener('keydown', onKeyDown);
+    // Tastatur
+    window.addEventListener('keydown', event => {
+        if (
+            event.ctrlKey ||
+            event.altKey ||
+            event.metaKey
+        ) return;
+
+        if (
+            event.target instanceof HTMLElement &&
+            (
+                event.target.isContentEditable ||
+                event.target.closest(
+                    'input, textarea, select, button, [contenteditable]'
+                )
+            )
+        ) return;
+
+        const page = window.innerHeight * 0.85;
+
+        const deltas = {
+            ArrowDown: 80,
+            ArrowUp: -80,
+            PageDown: page,
+            PageUp: -page,
+            Home: -window.scrollY,
+            End:
+                document.documentElement.scrollHeight -
+                window.innerHeight -
+                window.scrollY
+        };
+
+        const delta = event.key === ' '
+            ? (event.shiftKey ? -page : page)
+            : deltas[event.key];
+
+        if (!Number.isFinite(delta)) return;
+
+        event.preventDefault();
+        move(delta);
+
+    }, {
+        capture: true
+    });
 
     console.log(
-        `ScrollGuard aktiv: ${sections.length} Übergänge`
+        `ScrollGuard aktiv: ${reports.length} HTML-Berichte`
     );
 }

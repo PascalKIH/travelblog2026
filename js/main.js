@@ -203,7 +203,7 @@ async function initialize() {
 
         // Gemeinsame Scrollsteuerung starten
         initJourneyScrollAnimation(map, vehicles);
-        //initScrollGuard();
+        initScrollGuard();
     // Kartenhöhe bei Fensteränderungen aktualisieren
     window.addEventListener('resize', () => {
         map.resize();

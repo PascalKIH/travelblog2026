@@ -388,3 +388,17 @@ body.reise-page { background: var(--paper); color: var(--ink); display: block; m
         transform: none;
     }
 }
+
+/* ScrollGuard nur für die Karten-Reiseseite */
+html:has(#journey-content) {
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+}
+
+/* Ein Reisebericht soll mindestens den
+   Bereich unter der Navbar vollständig füllen. */
+#journey-content > .destination {
+    min-height: calc(
+        100svh - var(--journey-navbar-height, 56px)
+    );
+}

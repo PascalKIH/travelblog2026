@@ -644,3 +644,22 @@ body > .navbar {
         transition: none;
     }
 }
+
+/* Jeder Reisebericht muss mindestens den
+   sichtbaren Bereich unter der Navbar füllen. */
+
+#journey-content > .destination {
+    min-height: calc(
+        100svh - var(--journey-navbar-height, 56px)
+    );
+
+    box-sizing: border-box;
+}
+
+/* Keine automatische Scroll-Glättung:
+   Der ScrollGuard steuert die Position exakt. */
+
+html:has(#journey-content) {
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+}
