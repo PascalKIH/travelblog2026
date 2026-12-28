@@ -6,7 +6,7 @@ import { captureAllCovers, releaseAllCovers } from './coverCapture.js';
 import { addAllPostcards } from './postcards.js';
 import { initJourneyScrollAnimation } from './scrollanimation.js';
 import { initScrollGuard } from './scrollGuard.js';
-
+import { toggleTooltip } from './toggleTooltip.js';
 function initDebugGrid() {
     const toggle = document.getElementById('gridToggle');
     if (!toggle) return;
@@ -116,6 +116,7 @@ function waitForMap(map) {
 async function initialize() {
     initDebugGrid();
     await loadChapters();
+    toggleTooltip();
 
     const map = initMap('map');
 

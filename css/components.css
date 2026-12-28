@@ -112,11 +112,12 @@
 
 /* ScrollGuard-Hinweis (existierende JS-Klassen beibehalten) */
 .scroll-guard-hint {
+    width: fit-content;
     position: fixed;
     left: 50%;
     z-index: 9999;
     max-width: calc(100vw - 32px);
-    padding: 13px 24px;
+    padding: 18px 28px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-pill);
     color: var(--color-paper);
@@ -139,7 +140,7 @@
     bottom: auto;
 }
 .scroll-guard-hint.is-visible {
-    opacity: 1;
+    opacity: 0.9;
     visibility: visible;
     transform: translate(-50%, 0);
 }
@@ -157,13 +158,6 @@ body.debug-grid .row {
 body.debug-grid [class*="col"] {
     outline: 1px solid green;
     outline-offset: -1px;
-}
-
-@media (hover: none) {
-    .travel-photo-overlay {
-        opacity: 1;
-        transform: none;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {

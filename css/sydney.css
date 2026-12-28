@@ -70,18 +70,84 @@
 /* Das allgemeine Hover-Overlay wird aus components.css übernommen */
 .sydney-photo .travel-photo-overlay { z-index: 2; }
 
+/* Sydney: 2×2-Fotogitter auf Smartphones */
 @media (max-width: 767px) {
     .sydney-title-inner {
-        grid-template-rows: minmax(0, 0.8fr) auto minmax(0, 1.2fr);
+        grid-template-rows:
+            minmax(0, 1.2fr)
+            auto
+            minmax(0, 0.8fr);
+        gap: 8px;
         padding: 10px;
     }
+
     .sydney-photo-grid {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        min-height: 0;
     }
-    .sydney-title-heading h2 { font-size: clamp(2rem, 8vw, 3.5rem); }
-    .sydney-title-description p {
-        font-size: clamp(0.7rem, 2.5vw, 0.9rem);
-        line-height: 1.4;
+
+    .sydney-photo {
+        min-width: 0;
+        min-height: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .sydney-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* Informationen zunächst ausblenden */
+    .sydney-photo .travel-photo-overlay {
+        opacity: 0;
+        transform: translateY(15px);
+        pointer-events: none;
+        transition:
+            opacity 300ms ease,
+            transform 300ms ease;
+    }
+
+    /* Beim Antippen einblenden */
+    .sydney-photo.is-open .travel-photo-overlay {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .sydney-photo.is-open img {
+        transform: scale(1.04);
+    }
+
+    .sydney-photo .travel-photo-overlay h3 {
+        font-size: clamp(0.75rem, 3vw, 1rem);
+        margin-bottom: 4px;
+    }
+
+    .sydney-photo .travel-photo-overlay p {
+        font-size: clamp(0.65rem, 2.5vw, 0.85rem);
+        line-height: 1.3;
+    }
+}
+
+@media (max-width: 767px) and (hover: none) {
+    /* Standard: Text versteckt */
+    .sydney-photo .travel-photo-overlay,
+    .sydney-photo.travel-photo-hover:hover .travel-photo-overlay,
+    .sydney-photo.travel-photo-hover:focus-visible .travel-photo-overlay {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    /* Nur bei aktivem Toggle sichtbar */
+    .sydney-photo.is-open .travel-photo-overlay,
+    .sydney-photo.is-open.travel-photo-hover:hover .travel-photo-overlay,
+    .sydney-photo.is-open.travel-photo-hover:focus-visible .travel-photo-overlay {
+        opacity: 1;
+        transform: translateY(0);
     }
 }

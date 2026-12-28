@@ -127,6 +127,7 @@ mkdirSync(output, { recursive: true });
 for (const source of [
     'index.html',
     'australia.html',
+    'favicon.svg',
     'css',
     'js'
 ]) {

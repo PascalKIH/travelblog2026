@@ -30,6 +30,8 @@
 .journey-vehicle svg {
     fill: var(--color-map-route);
     stroke: var(--color-map-icon-stroke);
+    display: block;
+    flex-shrink: 0;
 }
 
 /* Helles Autofenster */

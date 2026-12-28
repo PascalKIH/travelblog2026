@@ -1,3 +1,6 @@
+import { toggleTooltip } from './toggleTooltip.js';
+
+toggleTooltip();
 // Fortschrittsbalken und aktive Ortsnavigation – ohne zusätzliche Bibliotheken.
 const progress = document.getElementById('readingProgress');
 const navLinks = [...document.querySelectorAll('.stops-nav a[href^="#"]')];

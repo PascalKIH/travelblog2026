@@ -242,6 +242,8 @@ function createMarker(type) {
 
     const marker = new mapboxgl.Marker({
         element,
+        offset: [0, 0],
+        anchor: 'center',
         rotationAlignment: 'map'
     })
         .setLngLat([0, 0]);

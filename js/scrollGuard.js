@@ -12,7 +12,7 @@ export function initScrollGuard() {
 
     const PAUSE_MS = 100;
     const EPSILON = 0.5;
-
+    const MOBILE_SCROLL_FACTOR = 2.5;
     let lock = null;
     let bypass = null;
     let idleTimer = null;
@@ -319,7 +319,7 @@ export function initScrollGuard() {
         if (!event.cancelable) return;
 
         event.preventDefault();
-        move(delta, true);
+        move(delta * MOBILE_SCROLL_FACTOR, true);
 
     }, {
         passive: false,
