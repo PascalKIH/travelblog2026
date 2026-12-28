@@ -22,20 +22,16 @@ export const JOURNEY_CONFIG = {
     initialZoomStart: 0.65,
 
     // Bewegung zwischen australischen Orten
-    departureZoom: 8,
     travelZoom: 7,
-    arrivalZoom: 9,
 
     // Zoom auf die Postkarte
     finalZoom: 13.5,
 
     // Phasen der Übergänge
-    zoomOutEnd: 0.25,
     travelEnd: 0.75,
 
     // HTML-Überblendung
     coverStartProgress: 0.99,
-    departureCoverEnd: 0.08,
 
     // Geografische Breite jeder Postkarte in Grad
     postcardWidth: 0.08

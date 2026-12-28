@@ -1,79 +1,174 @@
-/* Reise-Seite: eigene Styles, unabhängig von Mapbox */
-:root { --paper: #f5f0e8; --sand: #d9c8b3; --brown: #5c4033; --wine: #8b261d; --ink: #302922; }
-html { scroll-behavior: smooth; scroll-padding-top: 112px; }
-body.reise-page { background: var(--paper); color: var(--ink); display: block; min-height: 100vh; }
-.reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; z-index: 1100; pointer-events: none; }
-.reading-progress > div { width: 0; height: 100%; background: var(--wine); transition: width .08s linear; }
-.journey-intro { min-height: min(76svh, 780px); display: grid; place-items: center; padding: 6rem 1.5rem; background: radial-gradient(circle at 78% 20%, #e7d9c5, transparent 45%), linear-gradient(130deg, #f2e9db, #cdb79c); }
-.journey-intro__inner { width: min(100%, 1050px); }
-.eyebrow { font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .19em; color: var(--wine); }
-.journey-intro h1, .destination h2 { font-family: Georgia, 'Times New Roman', serif; color: var(--brown); line-height: 1.05; }
-.journey-intro h1 { font-size: clamp(3.5rem, 9vw, 8rem); max-width: 900px; margin: 1rem 0 1.5rem; }
-.journey-intro h1 em { font-weight: normal; }
-.journey-intro__inner > p:not(.eyebrow) { max-width: 620px; font-size: clamp(1.05rem, 1.7vw, 1.35rem); line-height: 1.7; }
-.journey-cta { display: inline-flex; gap: 2rem; margin-top: 1.5rem; padding: .9rem 1.4rem; background: var(--wine); color: #fff; text-decoration: none; border-radius: 100px; }
-.journey-cta:hover { background: var(--brown); color: #fff; }
-.stops-nav { position: sticky; top: 56px; z-index: 1000; background: rgba(250,246,240,.97); border-bottom: 1px solid #d7c9b7; backdrop-filter: blur(8px); }
-.stops-nav__inner { display: flex; gap: .5rem; overflow-x: auto; padding: .7rem max(1rem, calc((100vw - 1300px)/2)); scrollbar-width: thin; }
-.stops-nav a { flex: 0 0 auto; text-decoration: none; color: var(--brown); padding: .45rem .85rem; border-radius: 999px; font-size: .86rem; white-space: nowrap; }
-.stops-nav a:hover, .stops-nav a.active { background: var(--wine); color: #fff; }
-.destination { min-height: 85svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--paper); scroll-margin-top: 112px; }
-.destination:nth-of-type(even) { background: #eee4d6; }
-.destination--reverse .destination__visual { order: 2; }
-.destination__visual { min-height: 550px; padding: clamp(1rem, 3vw, 3rem); display: flex; }
-.destination__image-placeholder { position: relative; display: grid; place-items: center; width: 100%; min-height: 100%; background: linear-gradient(145deg, #aa9276, #d5c2a7 50%, #9f856b); color: #fff8ed; overflow: hidden; text-align: center; }
-.destination__image-placeholder span { position: absolute; top: 1rem; left: 1.5rem; font: 5rem Georgia, serif; opacity: .23; }
-.destination__image-placeholder p { font: italic clamp(1.1rem, 2vw, 1.5rem) Georgia, serif; padding: 1rem; }
-.destination__content { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: clamp(2rem, 6vw, 7rem); }
-.destination h2 { font-size: clamp(3rem, 6vw, 6rem); margin: .6rem 0 1.5rem; overflow-wrap: anywhere; }
-.destination__lead { font: italic clamp(1.25rem, 2vw, 1.65rem) Georgia, serif; color: var(--brown); }
-.destination__content > p:not(.eyebrow) { line-height: 1.85; max-width: 600px; }
-.destination__details { margin-top: 1.5rem; }
-.destination__details h3 { font-size: 1rem; text-transform: uppercase; letter-spacing: .1em; color: var(--brown); }
-.destination__details li { margin: .5rem 0; }
-.next-stop { display: inline-flex; align-items: center; gap: 1rem; margin-top: 2.5rem; color: var(--wine); text-decoration: none; font-weight: 700; border-bottom: 1px solid currentColor; padding-bottom: .3rem; }
-.next-stop:hover { color: var(--brown); }
-@media (max-width: 767.98px) {
-  html { scroll-padding-top: 106px; }
-  .stops-nav { top: 56px; }
-  .destination { grid-template-columns: 1fr; min-height: auto; scroll-margin-top: 106px; }
-  .destination--reverse .destination__visual { order: 0; }
-  .destination__visual { min-height: 0; height: min(56svh, 430px); padding: 1rem 1rem 0; }
-  .destination__content { padding: 2.5rem 1.5rem 4rem; }
-  .journey-intro { min-height: 65svh; }
-}
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .reading-progress > div { transition: none; } }
-
-/* Dezente Scrollanimation, erst durch JS aktiviert. */
-.story-animations .story-reveal { opacity: 0; transform: translateY(32px); transition: opacity .85s ease, transform .85s cubic-bezier(.22,1,.36,1); }
-.story-animations .story-reveal.is-visible { opacity: 1; transform: translateY(0); }
-@media (prefers-reduced-motion: reduce) {
-  .story-animations .story-reveal { opacity: 1; transform: none; transition: none; }
-}
-
-/* Einheitliches Kapitel-Layout */
-
-.destination {
+/* Gemeinsame Reisetagebuch-Bausteine + Seite australia.html */
+body.reise-page {
     display: block;
-    min-height: auto;
+    min-height: 100vh;
+    color: var(--color-text);
+    background: var(--color-background);
 }
 
-.chapter-cover {
+/* Eigenständige Reisetagebuch-Seite: Start, Fortschritt, Ortsnavigation */
+.reading-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1100;
     width: 100%;
-    height: 100svh;
-    position: relative;
-    overflow: hidden;
+    height: 3px;
+    pointer-events: none;
 }
-
-.chapter-cover > .container {
+.reading-progress > div {
+    width: 0;
     height: 100%;
-    display: flex;
-    align-items: center;
+    background: var(--color-primary);
+    transition: width 80ms linear;
 }
 
-.chapter-cover > .container > .row {
-    width: 100%;
+.journey-intro {
+    display: grid;
+    min-height: min(76svh, 780px);
+    padding: 6rem 1.5rem;
+    place-items: center;
+    background:
+        radial-gradient(circle at 78% 20%, #e7d9c5, transparent 45%),
+        linear-gradient(130deg, #f2e9db, #cdb79c);
 }
+.journey-intro__inner { width: min(100%, 1050px); }
+.eyebrow {
+    color: var(--color-primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.19em;
+}
+
+.journey-intro h1,
+.destination h2 {
+    color: var(--color-heading);
+    font-family: var(--font-display);
+    line-height: 1.05;
+}
+.journey-intro h1 {
+    max-width: 900px;
+    margin: 1rem 0 1.5rem;
+    font-size: clamp(3.5rem, 9vw, 8rem);
+}
+.journey-intro h1 em { font-weight: normal; }
+.journey-intro__inner > p:not(.eyebrow) {
+    max-width: 620px;
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    line-height: 1.7;
+}
+.journey-cta {
+    display: inline-flex;
+    gap: 2rem;
+    margin-top: 1.5rem;
+    padding: 0.9rem 1.4rem;
+    color: var(--color-white);
+    text-decoration: none;
+    background: var(--color-primary);
+    border-radius: var(--radius-pill);
+}
+.journey-cta:hover {
+    color: var(--color-white);
+    background: var(--color-primary-hover);
+}
+
+.stops-nav {
+    position: sticky;
+    top: 56px;
+    z-index: 1000;
+    background: rgba(250, 246, 240, 0.97);
+    border-bottom: 1px solid #d7c9b7;
+    backdrop-filter: blur(8px);
+}
+.stops-nav__inner {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.7rem max(1rem, calc((100vw - 1300px) / 2));
+    scrollbar-width: thin;
+}
+.stops-nav a {
+    flex: 0 0 auto;
+    padding: 0.45rem 0.85rem;
+    color: var(--color-heading);
+    font-size: 0.86rem;
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: var(--radius-pill);
+}
+.stops-nav a:hover,
+.stops-nav a.active {
+    color: var(--color-white);
+    background: var(--color-primary);
+}
+
+/* Kapitelbausteine für beide Seiten */
+.destination { display: block; min-height: auto; }
+.destination__visual {
+    display: flex;
+    min-height: 550px;
+    padding: clamp(1rem, 3vw, 3rem);
+}
+.destination__image-placeholder {
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    place-items: center;
+    color: #fff8ed;
+    text-align: center;
+    background: linear-gradient(145deg, #aa9276, #d5c2a7 50%, #9f856b);
+}
+.destination__image-placeholder span {
+    position: absolute;
+    top: 1rem;
+    left: 1.5rem;
+    font: 5rem var(--font-display);
+    opacity: 0.23;
+}
+.destination__image-placeholder p {
+    padding: 1rem;
+    font: italic clamp(1.1rem, 2vw, 1.5rem) var(--font-display);
+}
+.destination__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(2rem, 6vw, 7rem);
+}
+.destination h2 {
+    margin: 0.6rem 0 1.5rem;
+    font-size: clamp(3rem, 6vw, 6rem);
+    overflow-wrap: anywhere;
+}
+.destination__lead {
+    color: var(--color-heading);
+    font: italic clamp(1.25rem, 2vw, 1.65rem) var(--font-display);
+}
+.destination__content > p:not(.eyebrow) { max-width: 600px; line-height: 1.85; }
+.destination__details { margin-top: 1.5rem; }
+.destination__details h3 {
+    color: var(--color-heading);
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+.destination__details li { margin: 0.5rem 0; }
+.next-stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2.5rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid currentColor;
+    color: var(--color-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+.next-stop:hover { color: var(--color-primary-hover); }
 
 .chapter-cover .destination__visual,
 .chapter-cover .destination__content {
@@ -81,324 +176,44 @@ body.reise-page { background: var(--paper); color: var(--ink); display: block; m
     max-width: none;
     min-width: 0;
 }
-
 .chapter-cover .destination__content {
     padding: clamp(1.5rem, 3vw, 3rem);
 }
 
-.chapter-cover h2 {
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
+/* Nur auf australia.html: Abschnitts-Raster */
+body.reise-page .destination {
+    scroll-margin-top: 112px;
+}
+body.reise-page .destination:nth-of-type(even) {
+    background: #eee4d6;
 }
 
-.chapter-content {
-    padding: 4rem 0 6rem;
+/* Story-Reveal nur auf der eigenständigen Tagebuchseite */
+.story-animations .story-reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 850ms ease, transform 850ms cubic-bezier(.22, 1, .36, 1);
+}
+.story-animations .story-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
-/* Smartphones */
 @media (max-width: 767.98px) {
+    html:has(body.reise-page) { scroll-padding-top: 106px; }
+    body.reise-page .destination { scroll-margin-top: 106px; }
+    .journey-intro { min-height: 65svh; }
     .chapter-cover .destination__visual {
         min-height: 0;
         height: 40svh;
         padding: 1rem 0;
     }
-
-    .chapter-cover .destination__content {
-        padding: 1rem 0;
-    }
-
-    .chapter-cover h2 {
-        font-size: clamp(2.5rem, 9vw, 4rem);
-    }
+    .chapter-cover .destination__content { padding: 1rem 0; }
+    .chapter-cover h2 { font-size: clamp(2.5rem, 9vw, 4rem); }
 }
 
-/* Einheitlicher, deckender Hintergrund für alle Cover */
-.chapter-cover {
-    background-color: #f5f0e8;
-    color: #302922;
-    isolation: isolate;
-}
-
-/* Der Inhalt liegt über dem Hintergrund */
-.chapter-cover > .container {
-    position: relative;
-    z-index: 1;
-}
-
-/* Fotos innerhalb der Reiseberichte */
-
-
-
-.travel-photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 6px;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.travel-photo figcaption {
-    margin-top: 0.8rem;
-    text-align: center;
-    font-family: Georgia, serif;
-    font-size: 0.95rem;
-    font-style: italic;
-    color: #8b7355;
-}
-.chapter-heading {
-    background-color: #c7ae91;
-    color: #8b261d;
-
-    text-align: center;
-
-    padding: 30px 20px;
-    border-radius: 8px;
-}
-
-.chapter-heading h2 {
-    margin: 0;
-}
-
-.travel-photo-hover {
-    container-type: inline-size;
-    position: relative;
-    overflow: hidden;
-    border-radius: 8px;
-    margin: 20px 0;
-    cursor: pointer;
-}
-
-.travel-photo-hover img {
-    display: block;
-    width: 100%;
-    height: auto;
-    transition: transform 0.5s ease;
-}
-
-.travel-photo-overlay {
-    position: absolute;
-    inset: 0;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-
-    padding: 25px;
-    color: white;
-
-    background: linear-gradient(
-        transparent 20%,
-        rgba(0, 0, 0, 0.8)
-    );
-
-    opacity: 0;
-    transform: translateY(15px);
-
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s ease;
-}
-
-.travel-photo-hover:hover .travel-photo-overlay,
-.travel-photo-hover:focus .travel-photo-overlay {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.travel-photo-hover:hover img,
-.travel-photo-hover:focus img {
-    transform: scale(1.04);
-}
-
-.travel-photo-overlay h3 {
-    font-size: clamp(0.8rem,5cqw,2rem);
-
-    margin-bottom: 8px;
-}
-
-.travel-photo-overlay p {
-    font-size: clamp(0.7rem,3cqw,1.1rem);
-
-    margin: 0;
-}
-
-/* Touchgeräte ohne Hover */
-@media (hover: none) {
-    .travel-photo-overlay {
-        opacity: 1;
-        transform: none;
-    }
-}
-/* Sydney: Bildschirmfüllendes Kapitel-Cover */
-
-.sydney-title-cover {
-    width: 100%;
-    height: 100svh;
-    background: #f5f0e8;
-    overflow: hidden;
-}
-
-.sydney-title-inner {
-    width: 100%;
-    height: 100%;
-
-    display: grid;
-    grid-template-rows: minmax(0, 1.15fr) auto minmax(0, 0.85fr);
-    gap: clamp(8px, 1.2vh, 18px);
-
-    padding: clamp(12px, 2vw, 30px);
-    box-sizing: border-box;
-}
-
-/* Vier Fotos in einer Reihe */
-
-.sydney-photo-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(5px, 0.8vw, 14px);
-    min-height: 0;
-}
-
-.sydney-photo {
-    position: relative;
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-    border-radius: 5px;
-}
-
-.sydney-photo img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-/* Überschrift */
-
-.sydney-title-heading {
-    background: #8b7355;
-    padding: clamp(10px, 1.8vh, 24px);
-    text-align: center;
-}
-
-.sydney-title-heading h2 {
-    margin: 0;
-    color: #fff;
-    font-family: Georgia, serif;
-    font-size: clamp(2rem, 5vw, 5rem);
-    line-height: 1.1;
-}
-
-/* Einleitung */
-
-.sydney-title-description {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 0;
-    overflow: hidden;
-    text-align: justify;
-    hyphens: auto;
-}
-
-.sydney-title-description p {
-    max-width: 950px;
-    margin: 0;
-    text-align: center;
-    font-size: clamp(0.75rem, 1.15vw, 1.15rem);
-    line-height: 1.55;
-    color: #302922;
-}
-
-/* Schmale Bildschirme */
-
-@media (max-width: 767px) {
-    .sydney-title-inner {
-        grid-template-rows: minmax(0, 0.8fr) auto minmax(0, 1.2fr);
-        padding: 10px;
-    }
-
-    .sydney-photo-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        grid-template-rows: repeat(2, minmax(0, 1fr));
-    }
-
-    .sydney-title-heading h2 {
-        font-size: clamp(2rem, 8vw, 3.5rem);
-    }
-
-    .sydney-title-description p {
-        font-size: clamp(0.7rem, 2.5vw, 0.9rem);
-        line-height: 1.4;
-    }
-}
-.sydney-photo.travel-photo-hover {
-    position: relative;
-    overflow: hidden;
-}
-
-.sydney-photo .travel-photo-overlay {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-
-    padding: clamp(10px, 2vw, 25px);
-    color: white;
-
-    background: linear-gradient(
-        transparent 20%,
-        rgba(0, 0, 0, 0.85)
-    );
-
-    opacity: 0;
-    transform: translateY(15px);
-
-    transition:
-        opacity 0.3s ease,
-        transform 0.3s ease;
-
-    pointer-events: none;
-}
-
-.sydney-photo.travel-photo-hover:hover .travel-photo-overlay,
-.sydney-photo.travel-photo-hover:focus .travel-photo-overlay {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.sydney-photo.travel-photo-hover:hover img {
-    transform: scale(1.04);
-}
-
-.sydney-photo.travel-photo-hover img {
-    transition: transform 0.4s ease;
-}
-
-@media (hover: none) {
-    .sydney-photo .travel-photo-overlay {
-        opacity: 1;
-        transform: none;
-    }
-}
-
-/* ScrollGuard nur für die Karten-Reiseseite */
-html:has(#journey-content) {
-    scroll-behavior: auto;
-    overscroll-behavior-y: none;
-}
-
-/* Ein Reisebericht soll mindestens den
-   Bereich unter der Navbar vollständig füllen. */
-#journey-content > .destination {
-    min-height: calc(
-        100svh - var(--journey-navbar-height, 56px)
-    );
+@media (prefers-reduced-motion: reduce) {
+    .reading-progress > div,
+    .story-animations .story-reveal { transition: none; }
+    .story-animations .story-reveal { opacity: 1; transform: none; }
 }

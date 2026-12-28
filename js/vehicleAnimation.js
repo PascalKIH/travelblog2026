@@ -1,8 +1,8 @@
-
+import { getThemeColors } from './theme.js';
 import {
     JOURNEY_CONFIG as CONFIG,
     DESTINATIONS
-} from './journeyConfic.js';
+} from './journeyConfig.js';
 
 const clamp = value => Math.max(0, Math.min(1, value));
 
@@ -300,10 +300,10 @@ export async function initVehicleAnimation(map) {
             }
         })
     );
-
+    const colors = getThemeColors();
     for (const [id, color] of [
-        ['flight', '#8b261d'],
-        ['road', '#5c3838']
+        ['flight', colors.flightRoute],
+        ['road', colors.roadRoute]
     ]) {
         const sourceId = `journey-${id}-route`;
 

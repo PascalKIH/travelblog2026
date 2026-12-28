@@ -1,0 +1,87 @@
+/* Sydney-Cover – individuelle Kapitelgestaltung */
+.sydney-title-cover {
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--color-background);
+}
+
+.sydney-title-inner {
+    display: grid;
+    grid-template-rows: minmax(0, 1.15fr) auto minmax(0, .85fr);
+    gap: clamp(8px, 1.2vh, 18px);
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: clamp(12px, 2vw, 30px);
+}
+
+.sydney-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(5px, 0.8vw, 14px);
+    min-height: 0;
+}
+.sydney-photo {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+}
+.sydney-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.sydney-photo.travel-photo-hover { margin: 0; }
+
+.sydney-title-heading {
+    padding: clamp(10px, 1.8vh, 24px);
+    text-align: center;
+    background: var(--color-muted);
+}
+.sydney-title-heading h2 {
+    margin: 0;
+    color: var(--color-white);
+    font: normal clamp(2rem, 5vw, 5rem) / 1.1 var(--font-display);
+}
+
+.sydney-title-description {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    overflow: hidden;
+}
+.sydney-title-description p {
+    max-width: 950px;
+    margin: 0;
+    color: var(--color-text);
+    font-size: clamp(0.75rem, 1.15vw, 1.15rem);
+    line-height: 1.55;
+    text-align: center; /* auf justify ändern, falls Blocksatz gewünscht */
+    hyphens: auto;
+}
+
+/* Das allgemeine Hover-Overlay wird aus components.css übernommen */
+.sydney-photo .travel-photo-overlay { z-index: 2; }
+
+@media (max-width: 767px) {
+    .sydney-title-inner {
+        grid-template-rows: minmax(0, 0.8fr) auto minmax(0, 1.2fr);
+        padding: 10px;
+    }
+    .sydney-photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .sydney-title-heading h2 { font-size: clamp(2rem, 8vw, 3.5rem); }
+    .sydney-title-description p {
+        font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+        line-height: 1.4;
+    }
+}

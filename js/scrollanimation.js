@@ -2,7 +2,7 @@
 import {
     JOURNEY_CONFIG as CONFIG,
     DESTINATIONS
-} from './journeyConfic.js';
+} from './journeyConfig.js';
 
 // ==========================================
 // HILFSFUNKTIONEN

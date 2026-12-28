@@ -1,0 +1,38 @@
+/* Mapbox-Karte und Fahrzeugmarker auf der Startseite */
+#journey-map-layer {
+    position: fixed;
+    top: var(--journey-navbar-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#journey-map-layer #map {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.journey-vehicle {
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 10;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+.journey-vehicle svg {
+    fill: var(--color-map-route);
+    stroke: var(--color-map-icon-stroke);
+}
+
+/* Helles Autofenster */
+.journey-car svg path[fill] {
+    fill: var(--color-map-icon-stroke);
+}

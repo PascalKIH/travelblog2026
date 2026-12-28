@@ -1,7 +1,7 @@
 
 import {
     JOURNEY_CONFIG
-} from './journeyConfic.js';
+} from './journeyConfig.js';
 
 export function addAllPostcards(map, destinations, urls) {
     const aspectRatio =

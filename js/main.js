@@ -1,39 +1,29 @@
 
 import { initMap } from './map.js';
-import {
-    initVehicleAnimation
-} from './vehicleAnimation.js';
-import {
-    JOURNEY_CONFIG,
-    DESTINATIONS
-} from './journeyConfic.js';
+import { initVehicleAnimation } from './vehicleAnimation.js';
+import { JOURNEY_CONFIG, DESTINATIONS } from './journeyConfig.js';
+import { captureAllCovers, releaseAllCovers } from './coverCapture.js';
+import { addAllPostcards } from './postcards.js';
+import { initJourneyScrollAnimation } from './scrollanimation.js';
+import { initScrollGuard } from './scrollGuard.js';
 
-import {
-    captureAllCovers,
-    releaseAllCovers
-} from './coverCapture.js';
+function initDebugGrid() {
+    const toggle = document.getElementById('gridToggle');
+    if (!toggle) return;
 
-import {
-    addAllPostcards
-} from './postcards.js';
+    const enabled = localStorage.getItem('showGrid') === 'true';
+    toggle.checked = enabled;
+    document.body.classList.toggle('debug-grid', enabled);
 
-import {
-    initJourneyScrollAnimation
-} from './scrollanimation.js';
-import {initScrollGuard} from './scrollGuard.js';
-
-// ==========================================
-// 1. ALLE KAPITEL LADEN
-// ==========================================
+    toggle.addEventListener('change', () => {
+        document.body.classList.toggle('debug-grid', toggle.checked);
+        localStorage.setItem('showGrid', String(toggle.checked));
+    });
+}
 
 async function loadChapters() {
     const response = await fetch('australia.html');
 
-    const gridToggle = document.getElementById('gridToggle');
-    gridToggle.addEventListener('change', () => {
-    document.body.classList.toggle('debug-grid', gridToggle.checked);
-    localStorage.setItem('showGrid', gridToggle.checked);
-    });
     if (!response.ok) {
         throw new Error(
             `australia.html konnte nicht geladen werden: ${response.status}`
@@ -41,77 +31,50 @@ async function loadChapters() {
     }
 
     const html = await response.text();
-
-    const sourceDocument = new DOMParser()
+    const documentSource = new DOMParser()
         .parseFromString(html, 'text/html');
 
-    const container = document.getElementById(
-        'journey-content'
-    );
+    const container = document.getElementById('journey-content');
 
     if (!container) {
-        throw new Error('journey-content nicht gefunden.');
+        throw new Error('#journey-content fehlt.');
     }
 
-    for (let index = 0; index < DESTINATIONS.length; index++) {
-        const destination = DESTINATIONS[index];
+    const fragment = document.createDocumentFragment();
 
-        const sourceSection = sourceDocument.getElementById(
+    for (const [index, destination] of DESTINATIONS.entries()) {
+        const originalSection = documentSource.getElementById(
             destination.id
         );
 
-        if (!sourceSection) {
-            throw new Error(
-                `Kapitel fehlt: ${destination.id}`
-            );
+        if (!originalSection) {
+            throw new Error(`Kapitel fehlt: ${destination.id}`);
         }
 
-        const section = document.importNode(
-            sourceSection,
-            true
-        );
+        const section = document.importNode(originalSection, true);
 
-        const cover = section.querySelector(
-            '.chapter-cover'
-        );
-
-        if (!cover) {
-            throw new Error(
-                `Cover fehlt: ${destination.id}`
-            );
+        if (!section.querySelector('.chapter-cover')) {
+            throw new Error(`Cover fehlt: ${destination.id}`);
         }
 
-        // Scrollstrecke vorbereiten
         const track = document.createElement('div');
-
         track.className = 'journey-track';
         track.id = `journey-track-${destination.id}`;
         track.dataset.index = String(index);
+        track.style.height = `${JOURNEY_CONFIG.scrollHeight}svh`;
 
-        track.style.height =
-            `${JOURNEY_CONFIG.scrollHeight}svh`;
-
-        // Sticky-Bereich zunächst OHNE Cover
         const stage = document.createElement('div');
         stage.className = 'journey-stage';
 
         track.appendChild(stage);
 
-        // Wichtig:
-        // Das Cover bleibt zunächst im HTML-Kapitel!
-        // Nur so wird es vollständig sichtbar aufgenommen.
-
-        container.appendChild(track);
-        container.appendChild(section);
+        // Cover zunächst im Kapitel belassen,
+        // damit der Screenshot stimmt.
+        fragment.append(track, section);
     }
 
-    console.log('Alle acht Reiseziele geladen.');
+    container.appendChild(fragment);
 }
-
-
-// ==========================================
-// 2. COVER NACH DEM SCREENSHOT VERSCHIEBEN
-// ==========================================
 
 function moveCoversIntoStages() {
     for (const destination of DESTINATIONS) {
@@ -124,48 +87,39 @@ function moveCoversIntoStages() {
         );
 
         if (!cover || !stage) {
-            throw new Error(
-                `Cover oder Sticky-Bereich fehlt: ${destination.id}`
-            );
+            throw new Error(`Cover/Stage fehlt: ${destination.id}`);
         }
 
-        // Exakt das Prinzip deiner Sydney-Version:
-        // Das ECHTE Cover wird verschoben.
-        // Kein Klonen, kein separates Overlay.
         stage.appendChild(cover);
     }
-
-    console.log('Alle Original-Cover in Sticky-Bereiche verschoben.');
 }
 
-
-// ==========================================
-// 3. AUF MAPBOX WARTEN
-// ==========================================
-
 function waitForMap(map) {
+    if (map.loaded()) return Promise.resolve();
+
     return new Promise((resolve, reject) => {
-        if (map.loaded()) {
+        function onLoad() {
+            map.off('error', onError);
             resolve();
-            return;
         }
 
-        map.once('load', resolve);
-        map.once('error', reject);
+        function onError(event) {
+            map.off('load', onLoad);
+            reject(event.error ?? event);
+        }
+
+        map.once('load', onLoad);
+        map.once('error', onError);
     });
 }
 
-
-// ==========================================
-// 4. REISE INITIALISIEREN
-// ==========================================
-
 async function initialize() {
+    initDebugGrid();
     await loadChapters();
 
     const map = initMap('map');
 
-    // Manuelle Kartensteuerung deaktivieren
+    // Karte nur durch die Reise-Scrollanimation bewegen.
     map.scrollZoom.disable();
     map.boxZoom.disable();
     map.doubleClickZoom.disable();
@@ -174,51 +128,30 @@ async function initialize() {
     map.keyboard.disable();
     map.touchZoomRotate.disable();
 
-    map.on('style.load', () => {
-        map.setFog({});
-    });
+    map.on('style.load', () => map.setFog({}));
 
-    // WICHTIG:
-    // Screenshots werden erstellt, während
-    // die Cover noch normal im HTML stehen.
+    // Cover fotografieren, solange sie noch im Kapitel stehen.
     const [coverUrls] = await Promise.all([
         captureAllCovers(DESTINATIONS),
         waitForMap(map)
     ]);
 
-    console.log('Alle Cover-Screenshots erstellt.');
+    addAllPostcards(map, DESTINATIONS, coverUrls);
+    moveCoversIntoStages();
 
-    // Screenshots auf der Karte platzieren
-    addAllPostcards(
-        map,
-        DESTINATIONS,
-        coverUrls
-    );
+    const vehicles = await initVehicleAnimation(map);
 
-        // Erst jetzt die echten HTML-Cover verschieben
-        moveCoversIntoStages();
+    initJourneyScrollAnimation(map, vehicles);
+    initScrollGuard();
 
-        // Flugzeug, Auto und Routen vorbereiten
-        const vehicles = await initVehicleAnimation(map);
-
-        // Gemeinsame Scrollsteuerung starten
-        initJourneyScrollAnimation(map, vehicles);
-        initScrollGuard();
-    // Kartenhöhe bei Fensteränderungen aktualisieren
-    window.addEventListener('resize', () => {
-        map.resize();
-    });
-
-    // Speicher beim Verlassen freigeben
+    // Resize wird bereits von scrollanimation.js behandelt.
     window.addEventListener(
         'pagehide',
         releaseAllCovers,
         { once: true }
     );
 
-    console.log(
-        'Australienreise mit originalem Cover-Übergang initialisiert.'
-    );
+    console.info('Australienreise initialisiert.');
 }
 
 document.addEventListener('DOMContentLoaded', () => {

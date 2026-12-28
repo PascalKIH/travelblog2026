@@ -1,0 +1,44 @@
+/* Globales Grundlayout (beide Seiten) */
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    color: var(--color-text);
+    font-family: var(--font-body);
+}
+
+/* Nur auf der Karte: kein CSS-Smoothscroll gegen den ScrollGuard */
+html:has(#journey-content) {
+    scroll-behavior: auto;
+    overscroll-behavior-y: none;
+}
+
+/* Auf der separaten Reisetagebuchseite bleiben Anker weich */
+html:has(body.reise-page) {
+    scroll-behavior: smooth;
+    scroll-padding-top: 112px;
+}
+
+/* Die Navbar bleibt stets oberhalb von Karte und Cover */
+body > .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+/* Projektspezifische Navbar-Utility-Klassen */
+.navbar-background {
+    background: var(--color-navbar);
+}
+
+.text-color {
+    color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}

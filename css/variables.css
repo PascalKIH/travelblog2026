@@ -1,0 +1,65 @@
+/* ==========================================================
+   FERNWEH-LOGBUCH – DESIGN-TOKENS
+   Nur hier zentrale Farben, Schriften und Abstände ändern.
+   ========================================================== */
+:root {
+    /* Basis-Palette (bisheriges Vintage-Design) */
+    --color-paper: #f5f0e8;
+    --color-sand: #d9c8b3;
+    --color-sand-dark: #c7ae91;
+    --color-brown: #5c4033;
+    --color-brown-medium: #8b7355;
+    --color-wine: #8b261d;
+    --color-ink: #302922;
+    --color-cream: #fffaf1;
+    --color-white: #ffffff;
+
+    /* Semantische Farben: ab jetzt diese im CSS verwenden */
+    --color-background: var(--color-paper);
+    --color-surface: var(--color-cream);
+    --color-text: var(--color-ink);
+    --color-heading: var(--color-brown);
+    --color-primary: var(--color-wine);
+    --color-primary-hover: var(--color-brown);
+    --color-border: var(--color-sand-dark);
+    --color-navbar: var(--color-sand);
+    --color-muted: var(--color-brown-medium);
+    --color-overlay: rgba(48, 41, 34, 0.94);
+
+    /* Mapbox-Farbvorgaben – in JS gesondert einlesen */
+    --color-map-land: var(--color-sand);
+    --color-map-water: var(--color-brown-medium);
+    --color-map-road: #e8dcc8;
+    --color-map-route: var(--color-wine);
+
+    /* Schrift, Rundungen, Schatten */
+    --font-body: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    --font-display: Georgia, "Times New Roman", serif;
+    --radius-sm: 5px;
+    --radius-md: 8px;
+    --radius-pill: 999px;
+    --shadow-photo: 0 8px 25px rgba(0, 0, 0, 0.15);
+    --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.25);
+    --speed-fast: 250ms;
+    --speed-normal: 400ms;
+
+    /* Wird von scrollanimation.js anhand der echten Navbar aktualisiert */
+    --journey-navbar-height: 56px;
+
+    /* Rückwärtskompatibilität zu evtl. noch vorhandenen Styles */
+    --paper: var(--color-paper);
+    --sand: var(--color-sand);
+    --brown: var(--color-brown);
+    --wine: var(--color-wine);
+    --ink: var(--color-ink);
+    /* Weitere Mapbox-Farben */
+    --color-map-country-border: #a68975;
+    --color-map-region-border: #bfa88c;
+    --color-map-label: var(--color-heading);
+    --color-map-label-secondary: #6b4423;
+    --color-map-label-halo: #f5f1ed;
+
+    /* Reiseanimationen */
+    --color-map-road-route: #5c3838;
+    --color-map-icon-stroke: #f5ebd6;
+}
